@@ -46,6 +46,8 @@ For siege reports, include the holding, your side, the game rules and, if possib
 ## Find this mod elsewhere
 
 - [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847315392)
+- [Paradox Mods](https://mods.paradoxplaza.com/mods/170008/Any)
+- [Nexus Mods](https://www.nexusmods.com/crusaderkings3/mods/474)
 - [GitHub](https://github.com/G4VV4KH/-CK3-Siege-Reworked)
 
 ## My other mods
