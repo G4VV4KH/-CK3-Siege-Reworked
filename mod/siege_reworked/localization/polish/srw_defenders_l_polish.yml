@@ -1,0 +1,4 @@
+﻿l_polish:
+ srw_defenders_tip: "Garnizon może wysłać w pole tylu żołnierzy: #bold [Max_CFixedPoint(Subtract_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), '(CFixedPoint)0')|0]#!. Za murami pozostanie: [Min_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor'))|0]."
+ srw_defenders_physical_tip: "$srw_defenders_tip$\nOstatni stan osobowy garnizonu w posiadłości: [Siege.GetProvince.GetHolding.GetCurrentGarrisonSize]."
+ srw_report_reserve_tooltip: "Garnizon może ruszyć do walki, jeśli ma więcej żołnierzy, niż potrzeba do obsadzenia murów."

@@ -1,0 +1,2 @@
+﻿# After a repulse, the original army has at most one campaigning season to return.
+srw_assault_camp_lifetime = 180

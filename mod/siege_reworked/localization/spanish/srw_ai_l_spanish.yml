@@ -1,0 +1,10 @@
+﻿l_spanish:
+ rule_srw_ai_siege_frequency: "Siege Reworked — Asaltos y salidas de la IA"
+ setting_srw_ai_siege_normal: "Normal"
+ setting_srw_ai_siege_normal_desc: "Los gobernantes de la IA evalúan los asedios en curso cada 21 días. Ordenan un asalto cuando tienen una clara superioridad numérica y hacen una salida si las fuerzas sitiadoras son débiles."
+ setting_srw_ai_siege_rare: "Poco frecuentes"
+ setting_srw_ai_siege_rare_desc: "Los gobernantes de la IA evalúan los asedios en curso cada 60 días. Se mantienen los mismos requisitos de fuerza militar."
+ setting_srw_ai_siege_frequent: "Frecuentes"
+ setting_srw_ai_siege_frequent_desc: "Los gobernantes de la IA evalúan los asedios en curso cada 7 días. Se mantienen los mismos requisitos de fuerza militar."
+ setting_srw_ai_siege_off: "Desactivado"
+ setting_srw_ai_siege_off_desc: "Solo los jugadores pueden ordenar los asaltos y las salidas de guarnición de Siege Reworked."

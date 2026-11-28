@@ -1,0 +1,10 @@
+﻿l_russian:
+ srw_attr_stocked: "В крепости есть запасы"
+ srw_attr_shortage: "Запасы подходят к концу"
+ srw_attr_starving: "Гарнизон голодает"
+ srw_attr_healthy: "Гарнизон здоров"
+ srw_attr_outbreak: "Вспышка болезни в крепости"
+ srw_attr_epidemic: "Эпидемия в крепости"
+ srw_attr_food_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_food_name')]#!\nДней действующей осады: [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_days').GetValueWithDefault('(CFixedPoint)0')|0].\nНа 45-й день гарнизон теряет 5% оставшихся защитников, на 90-й — 10%. Затем каждые 30 дней от голода погибает ещё 5%."
+ srw_attr_health_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_health_name')]#!\nКаждые 30 дней действующей осады с вероятностью 20% начинается вспышка болезни или уже начавшаяся вспышка перерастает в эпидемию. При вспышке погибает 3% оставшихся защитников, при эпидемии — ещё 6%."
+ srw_attr_bombardment_tooltip: "#T Обстрел#!\nРасчётные потери от обстрела за день действующей осады — [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_rate').GetValueWithDefault('(CFixedPoint)0')|2]. Дробные потери накапливаются до целого.\nКрепость обновляет численность гарнизона периодически. Ожидают учёта: [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_loss_debt').GetValueWithDefault('(CFixedPoint)0')|1]."

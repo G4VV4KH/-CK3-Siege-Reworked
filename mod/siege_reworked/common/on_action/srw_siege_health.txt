@@ -1,0 +1,61 @@
+﻿on_army_enter_province = { on_actions = { srw_attr_army_entered } }
+srw_attr_army_entered = {
+	trigger = {
+		exists = scope:army.location.barony_controller
+		scope:army.army_owner = { is_at_war = yes }
+		scope:army.location = { NOT = { has_variable = srw_attr_timer } }
+	}
+	effect = {
+		scope:army.location = { save_scope_as = srw_attr_site }
+		scope:army.army_owner = {
+			if = { limit = { any_war_enemy = { OR = { this = scope:srw_attr_site.barony_controller is_liege_or_above_of = scope:srw_attr_site.barony_controller } } }
+				scope:srw_attr_site = { srw_attr_schedule = yes }
+			}
+		}
+	}
+}
+# Engine-created armies and mid-siege installations may not have crossed a border.
+on_army_monthly = { on_actions = { srw_attr_army_besieging } }
+srw_attr_army_besieging = {
+	trigger = { scope:army = { is_army_in_siege = yes exists = location.barony_controller } }
+	effect = { scope:army.location = { srw_attr_schedule = yes } }
+}
+srw_attr_pulse = {
+	trigger = { has_variable = srw_attr_timer }
+	effect = {
+		remove_variable = srw_attr_timer
+		save_scope_as = srw_attr_site
+		if = { limit = { exists = barony_controller any_army_in_location = { srw_besieges_hostile_fort = { PROVINCE = scope:srw_attr_site } } }
+			remove_variable = srw_attr_grace
+			srw_attr_acquire_reader = yes
+			if = { limit = { has_variable = srw_attr_id NOT = { has_variable = srw_stage } exists = var:srw_attr_war
+				barony_controller ?= var:srw_attr_owner NOT = { any_army_in_location = { is_army_in_combat = yes } } }
+				srw_attr_day = yes
+                if = { limit = { srw_attrition_effective_current <= srw_garrison_floor }
+                    remove_variable = srw_attr_seen
+                }
+			}
+			srw_attr_schedule = yes
+		}
+		# On disk load CK3 can take a date to attach the real siege back to
+		# its army. Preserve state only while the same stationary force remains.
+		else_if = {
+			limit = {
+				has_variable = srw_attr_id exists = var:srw_attr_leader
+				barony_controller ?= var:srw_attr_owner
+				OR = { NOT = { has_variable = srw_attr_grace } var:srw_attr_grace < 2 }
+				any_army_in_location = { army_owner = scope:srw_attr_site.var:srw_attr_leader army_is_moving = no is_army_in_combat = no }
+			}
+			if = { limit = { has_variable = srw_attr_grace } change_variable = { name = srw_attr_grace add = 1 } }
+			else = { set_variable = { name = srw_attr_grace value = 1 } }
+			srw_attr_schedule = yes
+		}
+		else_if = { limit = { has_variable = srw_attr_reader } srw_attr_stop = yes }
+	}
+}
+on_siege_completion = { on_actions = { srw_attr_end_siege } }
+on_liberation_siege_completion = { on_actions = { srw_attr_end_siege } }
+srw_attr_end_siege = {
+	trigger = { scope:barony.title_province = { has_variable = srw_attr_reader } }
+	effect = { scope:barony.title_province = { if = { limit = { has_variable = srw_capitulating } srw_cap_native_occupation = yes } else_if = { limit = { has_variable = srw_attr_reader } srw_attr_stop = yes } } }
+}

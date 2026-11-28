@@ -1,0 +1,9 @@
+﻿# A missing or unrelated occupation report may close the order. It never
+# authorizes a title transfer; only the original native war callback does.
+srw_expire_occupation_receipt = {
+	trigger = { has_variable = srw_receipt_pending var:srw_token ?= scope:srw_receipt_token }
+	effect = {
+		set_variable = { name = srw_receipt_expired value = yes }
+		srw_finish_engagement = yes
+	}
+}

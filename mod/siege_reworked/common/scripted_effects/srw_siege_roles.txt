@@ -1,0 +1,96 @@
+﻿# The siege realm can be an ally leading a combined army. For an assault the player's
+# own participating stack is the relevant one. A sortie uses the native siege realm
+# when the window supplies it, or the specific hostile army identified by a report.
+#
+srw_read_blockaded_armies = {
+	# CK3 can report zero participating attackers for a garrison-blocked siege.
+	# Require the native realm's own stationary army and count only its actual war side.
+	if = {
+		limit = {
+			scope:srw_siege_valid = yes scope:srw_siege_blocked = yes scope:srw_blocked_by_garrison = yes
+			scope:srw_attackers = 0 exists = scope:srw_sieging_ruler
+			scope:srw_province = { NOT = { any_army_in_location = { is_army_in_combat = yes } } }
+		}
+		save_scope_as = srw_count_reader
+		save_scope_value_as = { name = srw_require_stationary value = yes }
+		scope:srw_sieging_ruler = { srw_resolve_siege = { MODE = 1 } }
+		if = {
+			limit = { exists = scope:srw_besieger exists = scope:srw_war exists = scope:srw_defender }
+			save_scope_value_as = { name = srw_attackers value = scope:srw_province.srw_blockading_troops }
+		}
+		scope:srw_count_reader = { save_scope_as = srw_driver }
+	}
+}
+
+srw_resolve_siege = {
+	save_scope_as = srw_driver
+	clear_saved_scope = srw_besieger
+	clear_saved_scope = srw_defender
+	clear_saved_scope = srw_war
+	save_scope_value_as = { name = srw_requested_role value = $MODE$ }
+	if = {
+		limit = {
+			exists = scope:srw_report_besieger
+			scope:srw_report_besieger = {
+				srw_besieges_hostile_fort = { PROVINCE = scope:srw_province }
+				srw_eligible_besieging_army = yes
+			}
+		}
+		scope:srw_report_besieger = { save_scope_as = srw_besieger }
+	}
+	else = {
+		scope:srw_province = {
+			ordered_army_in_location = {
+				limit = { srw_besieges_hostile_fort = { PROVINCE = scope:srw_province } srw_eligible_besieging_army = yes }
+				order_by = army_size
+				position = 0
+				check_range_bounds = no
+				save_scope_as = srw_besieger
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:srw_besieger }
+		if = {
+			limit = { scope:srw_province.barony_controller = { is_at_war_with = scope:srw_besieger.army_owner } }
+			scope:srw_province.barony_controller = { save_scope_as = srw_defender }
+		}
+		else_if = {
+			limit = { scope:srw_requested_role = 2 is_at_war_with = scope:srw_besieger.army_owner }
+			save_scope_as = srw_defender
+		}
+		else = {
+			scope:srw_province.barony_controller = {
+				ordered_liege_or_above = {
+					limit = { is_at_war_with = scope:srw_besieger.army_owner }
+					order_by = highest_held_title_tier
+					position = 0
+					check_range_bounds = no
+					save_scope_as = srw_defender
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:srw_defender }
+			if = {
+				limit = { exists = scope:srw_report_war }
+				if = {
+					limit = { scope:srw_report_war = { srw_reporting_war_opposes = yes } }
+					scope:srw_report_war = { save_scope_as = srw_war }
+				}
+			}
+			else = {
+				scope:srw_besieger.army_owner = {
+					if = {
+						limit = { any_character_war = { count = 1 srw_reporting_war_opposes = yes } }
+						random_character_war = { limit = { srw_reporting_war_opposes = yes } save_scope_as = srw_war }
+					}
+					else_if = {
+						limit = { any_character_war = { count = 1 srw_reporting_war_opposes = yes srw_reporting_war_between_leaders = yes } }
+						random_character_war = { limit = { srw_reporting_war_opposes = yes srw_reporting_war_between_leaders = yes } save_scope_as = srw_war }
+					}
+				}
+			}
+		}
+	}
+}

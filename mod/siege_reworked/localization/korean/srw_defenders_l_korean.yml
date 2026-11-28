@@ -1,0 +1,4 @@
+﻿l_korean:
+ srw_defenders_tip: "수비대에서 #bold [Max_CFixedPoint(Subtract_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), '(CFixedPoint)0')|0]#!명이 전투에 나설 수 있습니다. [Min_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor'))|0]명은 요새에 남습니다."
+ srw_defenders_physical_tip: "$srw_defenders_tip$\n해당 봉토에 마지막으로 집계된 실제 수비 병력은 [Siege.GetProvince.GetHolding.GetCurrentGarrisonSize]명입니다."
+ srw_report_reserve_tooltip: "전투에 나서려면 요새에 남아 지킬 인원 이외에 병력이 더 있어야 합니다."

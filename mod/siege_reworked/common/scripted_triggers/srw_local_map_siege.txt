@@ -1,0 +1,11 @@
+﻿# The local ruler can see their own besieging army and the fort of their
+# own realm. Allied armies elsewhere and foreign wars supply no visibility.
+srw_local_map_siege_known = {
+    exists = $VIEWER$
+    exists = barony_controller
+    OR = {
+        barony_controller = $VIEWER$
+        barony_controller = { is_vassal_or_below_of = $VIEWER$ }
+        any_army_in_location = { army_owner = $VIEWER$ is_army_in_siege = yes }
+    }
+}

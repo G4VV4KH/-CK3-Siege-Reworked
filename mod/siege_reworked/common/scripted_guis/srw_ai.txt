@@ -1,0 +1,8 @@
+﻿srw_ai_bootstrap = {
+    scope = character
+    is_shown = {
+        NOT = { has_global_variable = srw_ai_enrolled }
+        NOT = { has_game_rule = srw_ai_siege_off }
+    }
+    effect = { srw_ai_adopt_sieges = yes }
+}

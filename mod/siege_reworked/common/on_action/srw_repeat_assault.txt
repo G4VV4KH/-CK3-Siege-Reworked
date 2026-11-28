@@ -1,0 +1,6 @@
+﻿on_siege_completion = { on_actions = { srw_assault_cancel_camp } }
+on_liberation_siege_completion = { on_actions = { srw_assault_cancel_camp } }
+srw_assault_cancel_camp = {
+    trigger = { scope:barony.title_province = { has_variable = srw_retry_walls } }
+    effect = { scope:barony.title_province = { srw_assault_forget_camp = yes } }
+}

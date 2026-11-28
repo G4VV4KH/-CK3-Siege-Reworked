@@ -1,0 +1,128 @@
+﻿# Army scope. Sieges belong to the fort's current controller, including an occupation.
+srw_besieges_hostile_fort = {
+	is_army_in_siege = yes
+	location = $PROVINCE$
+	exists = $PROVINCE$.barony_controller
+	army_owner = {
+		any_war_enemy = {
+			OR = { this = $PROVINCE$.barony_controller is_liege_or_above_of = $PROVINCE$.barony_controller }
+		}
+	}
+}
+
+# Character scope. A controller can defend against its liege's enemy. A liege giving
+# the order must personally oppose the owner of this particular besieging army.
+srw_defends_against_army = {
+	NOT = { this = $ARMY$.army_owner }
+	OR = {
+		this = $PROVINCE$.barony_controller
+		AND = { is_liege_or_above_of = $PROVINCE$.barony_controller is_at_war_with = $ARMY$.army_owner }
+	}
+}
+
+srw_can_report_assault = {
+	$PROVINCE$ = { srw_can_order_engagement = yes }
+	any_army = { srw_besieges_hostile_fort = { PROVINCE = $PROVINCE$ } }
+}
+
+srw_can_report_sortie = {
+	$PROVINCE$ = { srw_can_order_engagement = yes }
+	NOT = { any_army = { srw_besieges_hostile_fort = { PROVINCE = $PROVINCE$ } } }
+	OR = {
+		AND = {
+			this = $PROVINCE$.barony_controller
+			$PROVINCE$ = { any_army_in_location = { srw_besieges_hostile_fort = { PROVINCE = $PROVINCE$ } } }
+		}
+		AND = {
+			is_liege_or_above_of = $PROVINCE$.barony_controller
+			any_war_enemy = { any_army = { srw_besieges_hostile_fort = { PROVINCE = $PROVINCE$ } } }
+		}
+	}
+}
+
+srw_reporting_war_opposes = {
+	OR = {
+		AND = { is_attacker = scope:srw_besieger.army_owner is_defender = scope:srw_defender }
+		AND = { is_defender = scope:srw_besieger.army_owner is_attacker = scope:srw_defender }
+	}
+}
+
+# A pre-update open report only carried province/army/epoch. It can still be used if
+# its original army remains. New reports also pin the recipient, controller and war.
+srw_report_still_active = {
+	has_variable = srw_reports_enabled
+	var:srw_reports_generation ?= scope:srw_subscription
+	exists = scope:srw_province
+	scope:srw_province = { srw_can_order_engagement = yes }
+	trigger_if = {
+		limit = { exists = scope:srw_report_site }
+		this = scope:srw_report_recipient
+		scope:srw_province = scope:srw_report_site
+		scope:srw_province.barony_controller ?= scope:srw_report_controller
+		exists = scope:srw_report_war
+		exists = scope:srw_report_attacker
+		scope:srw_report_attacker = { any_army = { srw_besieges_hostile_fort = { PROVINCE = scope:srw_province } } }
+	}
+	trigger_else = {
+		exists = scope:srw_report_besieger
+		scope:srw_report_besieger = { srw_besieges_hostile_fort = { PROVINCE = scope:srw_province } }
+	}
+}
+
+srw_report_assault_authorized = {
+	srw_report_still_active = yes
+	srw_can_report_assault = { PROVINCE = scope:srw_province }
+	trigger_if = { limit = { exists = scope:srw_report_site } this = scope:srw_report_attacker }
+	trigger_else = { this = scope:srw_report_besieger.army_owner }
+}
+
+srw_report_sortie_authorized = {
+	srw_report_still_active = yes
+	srw_can_report_sortie = { PROVINCE = scope:srw_province }
+	trigger_if = {
+		limit = { exists = scope:srw_report_site }
+		NOT = { this = scope:srw_report_attacker }
+		OR = { this = scope:srw_report_controller is_at_war_with = scope:srw_report_attacker }
+	}
+	trigger_else = { srw_defends_against_army = { ARMY = scope:srw_report_besieger PROVINCE = scope:srw_province } }
+}
+
+# Version 0.1.0 retained the subscription generation when a player explicitly disabled reports.
+srw_reports_switched_off = {
+	OR = {
+		has_variable = srw_reports_opt_out
+		AND = { NOT = { has_variable = srw_reports_initialized } has_variable = srw_reports_generation NOT = { has_variable = srw_reports_enabled } }
+	}
+}
+
+# Army scope. The acting player and requested role were captured before switching scope.
+srw_eligible_besieging_army = {
+	trigger_if = {
+		limit = { exists = scope:srw_require_stationary }
+		army_is_moving = no
+		is_army_in_combat = no
+		army_size > 0
+	}
+	trigger_if = {
+		limit = { exists = scope:srw_report_attacker }
+		army_owner = scope:srw_report_attacker
+	}
+	trigger_if = {
+		limit = { scope:srw_requested_role = 1 }
+		army_owner = scope:srw_driver
+	}
+	trigger_else = {
+		scope:srw_driver = { srw_defends_against_army = { ARMY = prev PROVINCE = scope:srw_province } }
+		trigger_if = {
+			limit = { exists = scope:srw_sieging_ruler NOT = { exists = scope:srw_report_attacker } }
+			army_owner = scope:srw_sieging_ruler
+		}
+	}
+}
+
+srw_reporting_war_between_leaders = {
+	OR = {
+		AND = { primary_attacker = scope:srw_besieger.army_owner primary_defender = scope:srw_defender }
+		AND = { primary_defender = scope:srw_besieger.army_owner primary_attacker = scope:srw_defender }
+	}
+}

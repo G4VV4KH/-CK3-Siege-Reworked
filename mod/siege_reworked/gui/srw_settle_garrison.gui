@@ -1,0 +1,17 @@
+﻿window = {
+	name = srw_settle_garrison
+	size = { 1 1 } layer = middle alwaystransparent = yes
+	visible = "[GetPlayer.IsValid]"
+	vbox = {
+		size = { 1 1 } alwaystransparent = yes
+		datamodel = "[GetPlayer.MakeScope.GetList('srw_settlements')]"
+		item = { widget = {
+			size = { 1 1 } alwaystransparent = yes datacontext = "[Scope.Province]"
+			state = { name = srw_settle_initial trigger_on_create = yes duration = 0.05 alpha = 1 next = srw_settle_check }
+			state = { name = srw_settle_check duration = 0.15 alpha = 1
+				on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And(Province.IsValid,GetScriptedGui('srw_settlement_due').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province',Province.MakeScope).End)),'srw_settle_read','srw_settle_check'))]" }
+			state = { name = srw_settle_read duration = 0 alpha = 1
+				on_start = "[GetScriptedGui('srw_settle_holding').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province',Province.MakeScope).AddScope('srw_current',MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum',MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetMaxGarrisonSize))).End)]" next = srw_settle_check }
+		} }
+	}
+}

@@ -1,0 +1,172 @@
+﻿# The negotiated capitulation is completed by the ordinary native occupation.
+# Resolve acquisition first. Recheck the actual grantor and newly joined courtier
+# before the second transaction; the county capital follows its county in CK3.
+srw_record_castle_promise = {
+	if = {
+		limit = { srw_can_promise_castle = yes }
+		set_variable = { name = srw_title_attempted value = yes }
+		save_scope_as = srw_promise_site
+		county = { save_scope_as = srw_promised_county }
+		county.holder = { save_scope_as = srw_cession_owner }
+		clear_saved_scope = srw_cession_liege
+		clear_saved_scope = srw_cession_employer
+		clear_saved_scope = srw_captains_castle
+		clear_saved_scope = srw_castle_custodian
+		if = { limit = { scope:srw_terms_captain = { highest_held_title_tier = tier_barony } }
+			scope:srw_terms_captain.primary_title = { save_scope_as = srw_captains_castle }
+			scope:srw_terms_captain.government_type = { save_scope_as = srw_castle_government }
+		}
+		scope:srw_cession_owner.liege ?= { save_scope_as = srw_cession_liege }
+		scope:srw_cession_owner.government_type = { save_scope_as = srw_cession_government }
+		scope:srw_terms_captain.employer ?= { save_scope_as = srw_cession_employer }
+		create_title_and_vassal_change = {
+			type = conquest
+			add_claim_on_loss = yes
+			save_scope_as = srw_cession
+		}
+		scope:srw_promised_county = {
+			change_title_holder = { holder = scope:srw_terms_judge change = scope:srw_cession }
+		}
+		scope:srw_captains_castle ?= {
+			change_title_holder = { holder = scope:srw_terms_judge change = scope:srw_cession }
+		}
+		resolve_title_and_vassal_change = scope:srw_cession
+		# During this exact resolve CK3 can install a local baron instead of
+		# giving this second castle personally to the new count.
+		scope:srw_captains_castle.holder ?= {
+			if = { limit = {
+				OR = { this = scope:srw_terms_judge
+					AND = { is_vassal_of = scope:srw_terms_judge primary_title = scope:srw_captains_castle
+						any_held_title = { count = 1 } this != scope:srw_terms_captain } }
+			}
+				save_scope_as = srw_castle_custodian
+			}
+		}
+		if = {
+			limit = {
+				scope:srw_promised_county.holder ?= scope:srw_terms_judge
+				scope:srw_promise_site.barony.holder ?= scope:srw_terms_judge
+				trigger_if = { limit = { exists = scope:srw_captains_castle }
+					exists = scope:srw_castle_custodian scope:srw_captains_castle.holder ?= scope:srw_castle_custodian }
+				scope:srw_terms_captain = { is_alive = yes is_ruler = no can_be_granted_titles_by = { RULER = scope:srw_terms_judge } }
+			}
+			scope:srw_terms_captain = { set_employer = scope:srw_terms_judge }
+			if = {
+				limit = { scope:srw_terms_captain = { is_courtier_of = scope:srw_terms_judge } }
+				create_title_and_vassal_change = { type = granted save_scope_as = srw_investiture }
+				scope:srw_promised_county = {
+					change_title_holder = {
+						holder = scope:srw_terms_captain
+						change = scope:srw_investiture
+						government_base = scope:srw_terms_judge
+					}
+				}
+				scope:srw_terms_captain = {
+					change_liege = { liege = scope:srw_terms_judge change = scope:srw_investiture }
+				}
+				resolve_title_and_vassal_change = scope:srw_investiture
+			}
+		}
+		if = {
+			limit = { NAND = {
+				scope:srw_promised_county.holder ?= scope:srw_terms_captain
+				scope:srw_terms_captain.liege ?= scope:srw_terms_judge
+			} }
+			srw_restore_failed_cession = yes
+		}
+		# Return the original barony after the county/capital and its liege
+		# have settled. An intervening holder is outside this agreement.
+		if = {
+			limit = { exists = scope:srw_castle_custodian
+				scope:srw_captains_castle.holder ?= scope:srw_castle_custodian
+				scope:srw_terms_captain = { is_alive = yes } }
+			create_title_and_vassal_change = { type = granted save_scope_as = srw_castle_restoration }
+			scope:srw_captains_castle = {
+				change_title_holder = { holder = scope:srw_terms_captain change = scope:srw_castle_restoration government_base = scope:srw_terms_judge }
+			}
+			if = { limit = {
+				scope:srw_terms_captain = { is_landed = no }
+				scope:srw_promised_county.holder ?= scope:srw_cession_owner
+				scope:srw_cession_owner = { is_alive = yes is_landed = yes }
+			}
+				scope:srw_terms_captain = { change_liege = { liege = scope:srw_cession_owner change = scope:srw_castle_restoration } }
+			}
+			resolve_title_and_vassal_change = scope:srw_castle_restoration
+			if = { limit = { scope:srw_captains_castle.holder ?= scope:srw_terms_captain
+				scope:srw_terms_captain = { highest_held_title_tier = tier_barony government_type != scope:srw_castle_government } }
+				scope:srw_terms_captain = { change_government = scope:srw_castle_government }
+			}
+		}
+		if = { limit = {
+			scope:srw_promised_county.holder ?= scope:srw_terms_captain
+			scope:srw_promise_site.barony.holder ?= scope:srw_terms_captain
+			scope:srw_terms_captain.liege ?= scope:srw_terms_judge
+			trigger_if = { limit = { exists = scope:srw_captains_castle } scope:srw_captains_castle.holder ?= scope:srw_terms_captain }
+		}
+			set_variable = { name = srw_title_granted value = yes }
+		}
+	}
+}
+
+# Only undo our own still-incomplete custody of this county. Subsequent
+# owners, unrelated holdings and the liege of an already-landed ruler stay
+# outside this transaction.
+srw_restore_failed_cession = {
+	if = {
+		limit = {
+			scope:srw_promised_county.holder ?= scope:srw_terms_judge
+			OR = {
+				scope:srw_promise_site.barony.holder ?= scope:srw_terms_judge
+				scope:srw_promise_site.barony.holder ?= scope:srw_cession_owner
+			}
+			scope:srw_cession_owner ?= { is_alive = yes }
+		}
+		clear_saved_scope = srw_cession_dispossessed
+		create_title_and_vassal_change = { type = granted save_scope_as = srw_restoration }
+		if = {
+			limit = { scope:srw_cession_owner = { is_landed = no } }
+			scope:srw_cession_owner = {
+				save_scope_as = srw_cession_dispossessed
+				if = {
+					limit = { scope:srw_cession_liege ?= { is_alive = yes is_landed = yes highest_held_title_tier >= tier_duchy } exists = scope:srw_cession_liege }
+					change_liege = { liege = scope:srw_cession_liege change = scope:srw_restoration }
+				}
+				else = { becomes_independent = { change = scope:srw_restoration } }
+			}
+		}
+		scope:srw_promised_county = {
+			change_title_holder = {
+				holder = scope:srw_cession_owner change = scope:srw_restoration government_base = scope:srw_terms_judge
+			}
+		}
+		resolve_title_and_vassal_change = scope:srw_restoration
+		if = { limit = {
+			scope:war ?= var:srw_war root ?= var:srw_attacker
+			exists = var:srw_war exists = var:srw_besieger
+			scope:srw_promised_county.holder ?= scope:srw_cession_owner
+			scope:srw_promise_site.barony.holder ?= scope:srw_cession_owner
+		}
+			srw_remember_restored_fort = yes
+		}
+		if = { limit = {
+			exists = scope:srw_cession_dispossessed
+			scope:srw_promised_county.holder ?= scope:srw_cession_dispossessed
+			scope:srw_cession_dispossessed.government_type != scope:srw_cession_government
+		}
+			scope:srw_cession_dispossessed = { change_government = scope:srw_cession_government }
+		}
+	}
+	if = {
+		limit = {
+			scope:srw_terms_captain ?= { is_alive = yes is_ruler = no is_courtier_of = scope:srw_terms_judge }
+			NOT = { scope:srw_cession_employer ?= scope:srw_terms_judge }
+		}
+		scope:srw_terms_captain = {
+			if = {
+				limit = { exists = scope:srw_cession_employer scope:srw_cession_employer = { is_alive = yes is_ruler = yes } }
+				set_employer = scope:srw_cession_employer
+			}
+			else = { move_to_pool_at = scope:srw_promise_site }
+		}
+	}
+}

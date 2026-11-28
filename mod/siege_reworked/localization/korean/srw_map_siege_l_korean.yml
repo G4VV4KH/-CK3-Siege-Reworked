@@ -1,0 +1,11 @@
+﻿l_korean:
+ srw_map_intact: "성벽 온전함"
+ srw_map_small: "소규모 돌파"
+ srw_map_large: "대규모 돌파"
+ srw_map_siege_tip: "#T [Siege.GetName]#!\n수비대  #bold [SrwMapHeadcount(Siege)|0] / [SrwMapCapacity(Siege)|0]#!\n[SelectLocalization(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]\n항복 기준  잔여 [Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')|0]명"
+ srw_retained_breach_tip: "#T [SelectLocalization(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]#!\n지난 돌격 때 생긴 돌파구가 성벽에 남아 있습니다."
+ srw_native_breach_tip: "[SiegeWindow.GetBreachStateTooltip]"
+ srw_window_garrison_count: "수비대　[SrwMapHeadcount(SiegeWindow.GetSiege)|0] / [SrwMapCapacity(SiegeWindow.GetSiege)|0]"
+ srw_blockade_fire: "포격에 따른 일일 손실"
+ srw_blockade_daily: "[SiegeWindow.GetSiege.GetProvince.MakeScope.ScriptValue('srw_display_artillery')|2]"
+ srw_blockade_tip: "봉쇄가 유지되는 동안 배치된 공성 무기가 매일 수비대에 피해를 입힙니다. 굶주림과 질병도 수비대를 약화시킵니다."

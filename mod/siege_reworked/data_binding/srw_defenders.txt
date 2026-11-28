@@ -1,0 +1,5 @@
+﻿macro = {
+    description = "Available defenders in this exact native siege after recorded casualties."
+    definition = "SrwSiegeDefenders(Conflict)"
+    replace_with = "GuiScope.SetRoot(Conflict.GetProvince.MakeScope).AddScope('srw_current', MakeScopeValue(IntToFixedPoint(Conflict.GetProvince.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_siege_id', MakeScopeFlag(UIntToString(Conflict.GetID))).ScriptValue('srw_order_garrison')"
+}

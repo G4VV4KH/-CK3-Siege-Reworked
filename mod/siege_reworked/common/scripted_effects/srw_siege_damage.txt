@@ -1,0 +1,78 @@
+﻿# We borrow the calibrated garrison modifiers only while this province owns them.
+# The assault takes ownership explicitly before applying its own muster ceiling.
+srw_attrition_clear_physical = {
+	if = {
+		limit = { has_variable = srw_loss_natural }
+		srw_clear_return_modifiers = yes
+		barony_controller ?= { force_character_skill_recalculation = yes }
+		remove_variable = srw_loss_natural
+		remove_variable = srw_loss_units
+		remove_variable = srw_loss_before
+		remove_variable = srw_loss_request
+		remove_variable = srw_loss_cap_sent
+		remove_variable = srw_loss_throttle
+		remove_variable = srw_loss_scale
+		remove_variable = srw_loss_adjusted
+	}
+}
+srw_attrition_physical_tick = {
+	# Charge a native decrease once. Never credit a refill or subtract twice
+	# when the observer and an assault run on the same day.
+	if = {
+		limit = { has_variable = srw_loss_before var:srw_loss_before > scope:srw_current var:srw_loss_debt > 0 }
+		set_local_variable = { name = srw_measured_loss value = { value = var:srw_loss_before subtract = scope:srw_current } }
+		set_variable = { name = srw_loss_debt value = {
+			value = var:srw_loss_debt subtract = local_var:srw_measured_loss min = 0
+		} }
+	}
+	if = { limit = { has_variable = srw_loss_natural } set_variable = { name = srw_loss_before value = scope:srw_current } }
+	# Pin a verified, already full reduced ceiling. This writes no new men.
+	if = {
+		limit = { has_variable = srw_loss_natural has_variable = srw_loss_cap_sent
+			scope:srw_maximum < var:srw_loss_natural scope:srw_maximum != var:srw_loss_cap_sent }
+		if = { limit = { scope:srw_current = scope:srw_maximum } refill_garrison = yes }
+		if = { limit = { scope:srw_maximum < var:srw_loss_cap_sent var:srw_loss_units > 0 }
+			set_variable = { name = srw_loss_scale value = {
+				value = var:srw_loss_natural subtract = scope:srw_maximum add = 1
+				multiply = 100000 divide = var:srw_loss_units min = 1
+			} }
+		}
+		set_variable = { name = srw_loss_cap_sent value = scope:srw_maximum }
+	}
+	if = {
+		limit = { var:srw_loss_debt >= 1 scope:srw_current > srw_garrison_floor NOT = { has_variable = srw_loss_throttle } }
+		set_local_variable = { name = srw_wanted value = { value = scope:srw_current subtract = { value = var:srw_loss_debt floor = yes } min = srw_garrison_floor } }
+		if = { limit = { NOT = { has_variable = srw_loss_natural } }
+			set_variable = { name = srw_loss_natural value = scope:srw_maximum }
+			set_variable = { name = srw_loss_before value = scope:srw_current }
+			set_variable = { name = srw_loss_scale value = { value = building_max_garrison min = scope:srw_maximum min = 1 } }
+			set_variable = { name = srw_loss_units value = 0 }
+		}
+		# Use a conservative first estimate. At an unchanged target the native
+		# monthly holding update can leave the ceiling one man too high.
+		set_local_variable = { name = srw_new_units value = {
+			value = var:srw_loss_natural subtract = local_var:srw_wanted multiply = 100000 divide = var:srw_loss_scale floor = yes min = 1 max = 1638399
+		} }
+		if = { limit = { local_var:srw_wanted <= srw_garrison_floor }
+			set_local_variable = { name = srw_new_units value = 1638399 }
+		}
+		else_if = { limit = { var:srw_loss_request ?= local_var:srw_wanted
+			NOT = { has_variable = srw_loss_adjusted } scope:srw_maximum > local_var:srw_wanted }
+			set_local_variable = { name = srw_new_units value = {
+				value = 100000 divide = var:srw_loss_scale ceiling = yes min = 1 add = var:srw_loss_units max = 1638399
+			} }
+		}
+		if = { limit = { local_var:srw_new_units > var:srw_loss_units }
+			set_variable = { name = srw_loss_units value = local_var:srw_new_units }
+			set_variable = { name = srw_units value = var:srw_loss_units }
+			srw_change_return_cap = yes
+			remove_variable = srw_units
+			remove_variable = srw_cap_wait
+			set_variable = { name = srw_loss_request value = local_var:srw_wanted }
+			set_variable = { name = srw_loss_cap_sent value = scope:srw_maximum }
+			set_variable = { name = srw_loss_throttle value = yes days = 2 }
+			set_variable = { name = srw_loss_adjusted value = yes days = 32 }
+			barony_controller = { force_character_skill_recalculation = yes }
+		}
+	}
+}

@@ -1,0 +1,162 @@
+﻿# Called from a holding/province, with srw_driver set to the responsible player.
+srw_watch_province = {
+    save_scope_as = srw_province
+    scope:srw_driver = {
+        if = {
+            limit = { NOT = { is_target_in_variable_list = { name = srw_observed_provinces target = scope:srw_province } } }
+            add_to_variable_list = { name = srw_observed_provinces target = scope:srw_province }
+        }
+    }
+}
+
+# Province scope with the transaction's player saved as srw_driver. The weekly
+# watchdog can recover a stalled/list-less HUD by assigning an independent worker.
+srw_rearm_observer = {
+    srw_watch_province = yes
+    save_scope_value_as = { name = srw_observer_priority value = 0 }
+    if = {
+        limit = { has_variable = srw_missing_eyes }
+        save_scope_value_as = { name = srw_observer_priority value = var:srw_missing_eyes }
+    }
+    scope:srw_driver = {
+        if = {
+            limit = {
+                OR = {
+                    NOT = { exists = var:srw_ui_recovery_fort }
+                    var:srw_ui_recovery_fort ?= scope:srw_province
+                    NOT = { exists = var:srw_ui_recovery_fort.var:srw_missing_eyes }
+                    var:srw_ui_recovery_fort.var:srw_missing_eyes <= scope:srw_observer_priority
+                }
+            }
+            set_variable = { name = srw_ui_recovery_fort value = scope:srw_province }
+        }
+    }
+}
+
+srw_unwatch_province = {
+    save_scope_as = srw_province
+    scope:srw_driver ?= {
+        if = {
+            limit = { var:srw_ui_recovery_fort ?= scope:srw_province }
+            remove_variable = srw_ui_recovery_fort
+        }
+        if = {
+            limit = { is_target_in_variable_list = { name = srw_observed_provinces target = scope:srw_province } }
+            remove_list_variable = { name = srw_observed_provinces target = scope:srw_province }
+        }
+    }
+    remove_variable = srw_observed_on
+}
+
+# Character scope. Reports carry the original siege participants in saved scopes.
+# Keep their stable identity until a native holding sample reaches the observer.
+srw_request = {
+    save_scope_as = srw_driver
+    if = {
+        limit = {
+            exists = scope:srw_province
+            scope:srw_province = { NOT = { has_variable = srw_stage } NOT = { has_variable = srw_ui_requester } }
+        }
+        srw_resolve_siege = { MODE = $MODE$ }
+        if = {
+            limit = { exists = scope:srw_besieger exists = scope:srw_defender exists = scope:srw_war }
+            scope:srw_province = {
+                set_variable = { name = srw_ui_mode value = $MODE$ }
+                set_variable = { name = srw_ui_requester value = scope:srw_driver }
+                set_variable = { name = srw_ui_origin_army value = scope:srw_besieger }
+                set_variable = { name = srw_ui_origin_attacker value = scope:srw_besieger.army_owner }
+                set_variable = { name = srw_ui_origin_war value = scope:srw_war }
+                set_variable = { name = srw_ui_origin_controller value = barony_controller }
+                remove_variable = srw_observed_on
+                srw_rearm_observer = yes
+                if = {
+                    limit = { NOT = { has_variable = srw_ui_timer } }
+                    set_variable = { name = srw_ui_timer value = yes }
+                    trigger_event = { on_action = srw_ui_check_request days = 7 }
+                }
+            }
+        }
+        else = { srw_order_unavailable = yes }
+    }
+}
+
+srw_begin_queued_order = {
+    scope:srw_province = {
+        var:srw_ui_origin_army ?= { save_scope_as = srw_report_besieger }
+        var:srw_ui_origin_war ?= { save_scope_as = srw_report_war }
+        var:srw_ui_origin_controller ?= { save_scope_as = srw_report_controller }
+        if = {
+            limit = { exists = var:srw_ui_origin_attacker }
+            var:srw_ui_origin_attacker = { save_scope_as = srw_report_attacker }
+        }
+        # Compatible with orders written before the ruler was stored separately.
+        else_if = {
+            limit = { exists = var:srw_ui_origin_army.army_owner }
+            var:srw_ui_origin_army.army_owner = { save_scope_as = srw_report_attacker }
+        }
+    }
+    if = {
+        limit = {
+            exists = scope:srw_report_war exists = scope:srw_report_attacker
+            scope:srw_province.barony_controller ?= scope:srw_report_controller
+        }
+        srw_resolve_siege = { MODE = $MODE$ }
+        if = {
+            limit = {
+                exists = scope:srw_besieger exists = scope:srw_defender exists = scope:srw_war
+                scope:srw_besieger.army_owner = scope:srw_report_attacker
+                scope:srw_report_war = scope:srw_war
+            }
+            scope:srw_province = { srw_order_engagement = { MODE = $MODE$ } }
+        }
+    }
+}
+
+# With the window open, all native numbers and the siege identity are already
+# available. Commit in the click callback, even when the calendar is paused.
+srw_begin_window_order = {
+    srw_resolve_siege = { MODE = $MODE$ }
+    if = {
+        limit = { exists = scope:srw_besieger exists = scope:srw_defender exists = scope:srw_war }
+        scope:srw_province = { srw_order_engagement = { MODE = $MODE$ } }
+    }
+}
+
+srw_clear_ui_request = {
+    remove_variable = srw_ui_requester
+    remove_variable = srw_ui_origin_army
+    remove_variable = srw_ui_origin_attacker
+    remove_variable = srw_ui_origin_controller
+    remove_variable = srw_ui_origin_war
+    remove_variable = srw_ui_mode
+}
+
+srw_order_unavailable = {
+    if = {
+        limit = { exists = scope:srw_province.barony }
+        scope:srw_province.barony = { save_scope_as = srw_notice_barony }
+        send_interface_toast = {
+            type = event_toast_effect_neutral
+            title = srw_order_unavailable_title
+            custom_tooltip = srw_order_unavailable_detail
+        }
+    }
+}
+
+# Province scope, called before a cancelled muster starts returning its soldiers.
+srw_muster_interrupted = {
+    if = {
+        limit = {
+            NOT = { has_variable = srw_ai_orderer }
+            exists = var:srw_driver var:srw_driver = { is_ai = no is_alive = yes } exists = barony
+        }
+        barony = { save_scope_as = srw_notice_barony }
+        var:srw_driver = {
+            send_interface_toast = {
+                type = event_toast_effect_neutral
+                title = srw_order_interrupted_title
+                custom_tooltip = srw_order_interrupted_detail
+            }
+        }
+    }
+}

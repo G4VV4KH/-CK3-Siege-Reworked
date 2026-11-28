@@ -1,0 +1,31 @@
+﻿srw_recheck_restored_fort = {
+	trigger = { has_variable = srw_reoccupation_token var:srw_reoccupation_token ?= scope:srw_reoccupation_token }
+	effect = {
+		save_scope_as = srw_site
+		if = { limit = { NOT = { has_variable = srw_stage } srw_restored_fort_is_still_contested = yes }
+			srw_send_restored_fort_courier = yes
+		}
+		else = { srw_forget_restored_fort = yes }
+	}
+}
+on_army_enter_province = { on_actions = { srw_cancel_contested_restoration } }
+srw_cancel_contested_restoration = {
+	trigger = { OR = { exists = scope:army.var:srw_reoccupation_site scope:army.location = { has_variable = srw_reoccupation_token } } }
+	effect = {
+		# Once the original force leaves, returning later cannot revive the surrender.
+		scope:army.var:srw_reoccupation_site ?= {
+			if = { limit = { this != scope:army.location var:srw_reoccupation_army ?= scope:army } srw_forget_restored_fort = yes }
+		}
+		scope:army.location = {
+			if = { limit = { has_variable = srw_reoccupation_token }
+				save_scope_as = srw_site
+				if = { limit = { srw_restored_fort_is_still_contested = no } srw_forget_restored_fort = yes }
+			}
+		}
+	}
+}
+
+srw_finish_restored_fort_courier = {
+	trigger = { has_variable = srw_capitulating var:srw_token ?= scope:srw_courier_token }
+	effect = { srw_finish_engagement = yes }
+}

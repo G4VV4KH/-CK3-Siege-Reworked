@@ -1,0 +1,10 @@
+﻿l_japanese:
+ rule_srw_ai_siege_frequency: "Siege Reworked：AIによる強襲と出撃"
+ setting_srw_ai_siege_normal: "標準"
+ setting_srw_ai_siege_normal_desc: "AI統治者は21日ごとに包囲の状況を見直す。兵力で大きく上回れば強襲を仕掛け、包囲軍が手薄なら守備隊を出撃させる。"
+ setting_srw_ai_siege_rare: "低頻度"
+ setting_srw_ai_siege_rare_desc: "AI統治者は60日ごとに包囲の状況を見直す。強襲と出撃に必要な兵力の条件は同じ。"
+ setting_srw_ai_siege_frequent: "高頻度"
+ setting_srw_ai_siege_frequent_desc: "AI統治者は7日ごとに包囲の状況を見直す。強襲と出撃に必要な兵力の条件は同じ。"
+ setting_srw_ai_siege_off: "無効"
+ setting_srw_ai_siege_off_desc: "Siege Reworkedの強襲と守備隊の出撃を命じられるのはプレイヤーのみ。"

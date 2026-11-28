@@ -1,0 +1,4 @@
+﻿l_russian:
+ srw_defenders_tip: "Из гарнизона в бой могут выйти #bold [Max_CFixedPoint(Subtract_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), '(CFixedPoint)0')|0]#! воинов. [Min_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor'))|0] остаются охранять крепость."
+ srw_defenders_physical_tip: "$srw_defenders_tip$\nПоследняя численность, которую показывает сама крепость, — [Siege.GetProvince.GetHolding.GetCurrentGarrisonSize]."
+ srw_report_reserve_tooltip: "Для боя нужны защитники сверх гарнизона, который останется охранять крепость."

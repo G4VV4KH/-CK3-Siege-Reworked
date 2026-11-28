@@ -1,0 +1,162 @@
+﻿srw_order_assault = {
+    scope = character
+    saved_scopes = { srw_province }
+    is_shown = {
+        exists = scope:srw_province
+        scope:srw_province = { NOT = { has_variable = srw_ui_requester } }
+        srw_can_report_assault = { PROVINCE = scope:srw_province }
+    }
+    is_valid = {
+        exists = scope:srw_province
+        srw_can_report_assault = { PROVINCE = scope:srw_province }
+        scope:srw_province = { NOT = { has_variable = srw_stage } NOT = { has_variable = srw_ui_requester } }
+    }
+    effect = { srw_request = { MODE = 1 } }
+}
+
+# Attach one status to the fort's army group while the original force remains there.
+srw_besiegers_awaiting_order = {
+    scope = province
+    is_shown = {
+        exists = var:srw_besieger
+        var:srw_besieger = { location = root army_is_moving = no }
+        OR = {
+            var:srw_stage ?= 1
+            AND = { var:srw_stage ?= 2 NOT = { exists = var:srw_battle } NOT = { has_variable = srw_battle_won } }
+            AND = { var:srw_stage ?= 2 var:srw_battle_won ?= 0 var:srw_mode ?= 1 }
+            var:srw_stage ?= 4
+        }
+    }
+}
+
+srw_order_sortie = {
+    scope = character
+    saved_scopes = { srw_province }
+    is_shown = {
+        exists = scope:srw_province
+        scope:srw_province = { NOT = { has_variable = srw_ui_requester } }
+        srw_can_report_sortie = { PROVINCE = scope:srw_province }
+    }
+    is_valid = {
+        exists = scope:srw_province
+        srw_can_report_sortie = { PROVINCE = scope:srw_province }
+        scope:srw_province = { NOT = { has_variable = srw_stage } NOT = { has_variable = srw_ui_requester } }
+    }
+    effect = { srw_request = { MODE = 2 } }
+}
+
+# Dispatch directly from the selected native siege with its current headcounts.
+srw_submit_window_order = {
+    scope = character
+    saved_scopes = { srw_province srw_window_mode srw_current srw_maximum srw_siege_id srw_siege_valid srw_siege_blocked srw_blocked_by_garrison srw_attackers srw_defenders srw_sieging_ruler srw_siege_progress srw_breach }
+    effect = {
+        save_scope_as = srw_driver
+        if = {
+            limit = {
+                exists = scope:srw_province
+                scope:srw_province = { NOT = { has_variable = srw_ui_requester } NOT = { has_variable = srw_stage } }
+            }
+            if = {
+                limit = { scope:srw_window_mode = 1 srw_can_report_assault = { PROVINCE = scope:srw_province } }
+                srw_begin_window_order = { MODE = 1 }
+            }
+            else_if = {
+                limit = { scope:srw_window_mode = 2 srw_can_report_sortie = { PROVINCE = scope:srw_province } }
+                srw_read_blockaded_armies = yes
+                srw_begin_window_order = { MODE = 2 }
+            }
+            if = { limit = { scope:srw_province = { NOT = { has_variable = srw_stage } } } srw_order_unavailable = yes }
+        }
+    }
+}
+
+srw_measurement_due = {
+    scope = character
+    saved_scopes = { srw_province srw_current srw_maximum }
+    is_shown = {
+        exists = scope:srw_province
+        is_target_in_variable_list = { name = srw_observed_provinces target = scope:srw_province }
+        scope:srw_province = {
+            OR = { NOT = { has_variable = srw_observed_on } var:srw_observed_on != current_date srw_muster_clamp_observed = yes }
+        }
+    }
+}
+
+srw_observe_native = {
+    scope = character
+    saved_scopes = { srw_province srw_current srw_maximum srw_siege_id srw_siege_valid srw_siege_blocked srw_blocked_by_garrison srw_attackers srw_defenders srw_sieging_ruler srw_siege_progress srw_native_cost srw_native_assault_enabled srw_small_rate srw_large_rate }
+    effect = {
+        save_scope_as = srw_driver
+        if = {
+            limit = {
+                exists = scope:srw_province
+                is_target_in_variable_list = { name = srw_observed_provinces target = scope:srw_province }
+                scope:srw_province = {
+                    OR = { NOT = { has_variable = srw_observed_on } var:srw_observed_on != current_date srw_muster_clamp_observed = yes }
+                }
+            }
+            scope:srw_province = { set_variable = { name = srw_observed_on value = current_date } }
+            save_scope_value_as = { name = srw_max value = scope:srw_maximum }
+            save_scope_value_as = { name = srw_breach value = srw_observed_breach }
+            srw_read_blockaded_armies = yes
+            if = {
+                limit = { scope:srw_province = { has_variable = srw_ui_requester var:srw_ui_requester = scope:srw_driver } }
+                if = {
+                    limit = { scope:srw_siege_valid = yes scope:srw_current > 0 scope:srw_attackers > 0
+                        OR = { scope:srw_siege_blocked = no AND = { scope:srw_province.var:srw_ui_mode = 2 scope:srw_blocked_by_garrison = yes } } }
+                    if = {
+                        limit = { scope:srw_province.var:srw_ui_mode = 1 srw_can_report_assault = { PROVINCE = scope:srw_province } }
+                        srw_begin_queued_order = { MODE = 1 }
+                    }
+                    else_if = {
+                        limit = { scope:srw_province.var:srw_ui_mode = 2 srw_can_report_sortie = { PROVINCE = scope:srw_province } }
+                        srw_begin_queued_order = { MODE = 2 }
+                    }
+                }
+                if = {
+                    limit = { scope:srw_province = { has_variable = srw_stage } }
+                    scope:srw_province.barony = { save_scope_as = srw_notice_barony }
+                    if = {
+                        limit = { scope:srw_province.var:srw_ui_mode = 1 }
+                        send_interface_toast = { type = event_toast_effect_neutral title = srw_report_assault_accepted }
+                    }
+                    else = { send_interface_toast = { type = event_toast_effect_neutral title = srw_report_sortie_accepted } }
+                }
+                else = { srw_order_unavailable = yes }
+                scope:srw_province = {
+                    srw_clear_ui_request = yes
+                    if = { limit = { NOT = { has_variable = srw_stage } } srw_unwatch_province = yes }
+                }
+            }
+            else_if = {
+                limit = { scope:srw_province = { has_variable = srw_stage var:srw_driver ?= scope:srw_driver } }
+                scope:srw_province = { srw_observe_engagement = yes }
+            }
+            else_if = {
+                limit = { scope:srw_province.var:srw_ai_reader ?= scope:srw_driver }
+                srw_ai_evaluate = yes
+            }
+            else = { scope:srw_province = { srw_unwatch_province = yes } }
+        }
+    }
+}
+
+srw_show_order_status = {
+    scope = character
+    saved_scopes = { srw_province }
+    is_shown = {
+        exists = scope:srw_province
+        scope:srw_province = {
+            OR = {
+                AND = { has_variable = srw_ui_requester var:srw_ui_requester = root }
+                AND = {
+                    has_variable = srw_stage var:srw_driver ?= root
+                    OR = {
+                        NOT = { has_variable = srw_ai_orderer }
+                        var:srw_attacker ?= root var:srw_defender ?= root var:srw_controller ?= root
+                    }
+                }
+            }
+        }
+    }
+}

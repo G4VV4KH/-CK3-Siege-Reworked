@@ -1,0 +1,13 @@
+﻿srw_settlement_due = {
+	scope = character saved_scopes = { srw_province }
+	is_shown = { scope:srw_province = { var:srw_settle_reader ?= root NOT = { var:srw_settle_seen ?= current_date } } }
+}
+srw_settle_holding = {
+	scope = character saved_scopes = { srw_province srw_current srw_maximum }
+	effect = { scope:srw_province = {
+		if = { limit = { var:srw_settle_reader ?= root NOT = { var:srw_settle_seen ?= current_date } scope:srw_maximum >= scope:srw_current }
+			set_variable = { name = srw_settle_seen value = current_date }
+			srw_attrition_settle_read = yes
+		}
+	} }
+}

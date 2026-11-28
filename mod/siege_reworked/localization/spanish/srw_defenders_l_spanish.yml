@@ -1,0 +1,4 @@
+﻿l_spanish:
+ srw_defenders_tip: "Pueden salir a combatir #bold [Max_CFixedPoint(Subtract_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), '(CFixedPoint)0')|0]#! soldados de la guarnición. Permanecen en la fortaleza: [Min_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor'))|0]."
+ srw_defenders_physical_tip: "$srw_defenders_tip$\nSegún el último recuento, la guarnición de la posesión cuenta con [Siege.GetProvince.GetHolding.GetCurrentGarrisonSize] soldados."
+ srw_report_reserve_tooltip: "Para entrar en combate, la guarnición necesita efectivos además de los defensores que deben permanecer en la fortaleza."

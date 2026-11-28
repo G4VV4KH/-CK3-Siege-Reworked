@@ -1,0 +1,15 @@
+﻿# The event itself has no native holding getter. A rating is usable only
+# while the measured province, controller and original report war still match.
+# A pre-update report with no saved war is revalidated by the actual command.
+srw_report_can_field_defenders = {
+    trigger_if = {
+        limit = {
+            exists = scope:srw_report_war
+            scope:srw_province = {
+                var:srw_attr_war ?= scope:srw_report_war var:srw_attr_owner ?= barony_controller
+                has_variable = srw_attr_current has_variable = srw_loss_debt
+            }
+        }
+        scope:srw_province = { srw_attrition_effective_current > srw_garrison_floor }
+    }
+}

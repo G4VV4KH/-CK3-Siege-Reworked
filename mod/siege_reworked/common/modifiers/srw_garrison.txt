@@ -1,0 +1,29 @@
+﻿# Only the engaged holding receives these temporary province modifiers.
+srw_muster = { garrison_size = -100 }
+srw_walls_1 = { defender_holding_advantage = 4 }
+srw_walls_2 = { defender_holding_advantage = 10 }
+srw_walls_3 = { defender_holding_advantage = 18 }
+srw_walls_4 = { defender_holding_advantage = 30 }
+srw_walls_5 = { defender_holding_advantage = 45 }
+
+srw_return_8192 = { garrison_size = -8.192 }
+srw_return_4096 = { garrison_size = -4.096 }
+srw_return_2048 = { garrison_size = -2.048 }
+srw_return_1024 = { garrison_size = -1.024 }
+srw_return_512 = { garrison_size = -0.512 }
+srw_return_256 = { garrison_size = -0.256 }
+srw_return_128 = { garrison_size = -0.128 }
+srw_return_64 = { garrison_size = -0.064 }
+srw_return_32 = { garrison_size = -0.032 }
+srw_return_16 = { garrison_size = -0.016 }
+srw_return_8 = { garrison_size = -0.008 }
+srw_return_4 = { garrison_size = -0.004 }
+srw_return_2 = { garrison_size = -0.002 }
+srw_return_1 = { garrison_size = -0.001 }
+srw_return_fine_64 = { garrison_size = -0.00064 }
+srw_return_fine_32 = { garrison_size = -0.00032 }
+srw_return_fine_16 = { garrison_size = -0.00016 }
+srw_return_fine_8 = { garrison_size = -0.00008 }
+srw_return_fine_4 = { garrison_size = -0.00004 }
+srw_return_fine_2 = { garrison_size = -0.00002 }
+srw_return_fine_1 = { garrison_size = -0.00001 }

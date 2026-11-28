@@ -1,0 +1,10 @@
+﻿l_french:
+ rule_srw_ai_siege_frequency: "Siege Reworked — Assauts et sorties de l’IA"
+ setting_srw_ai_siege_normal: "Fréquence normale"
+ setting_srw_ai_siege_normal_desc: "Les dirigeants contrôlés par l’IA évaluent les sièges en cours tous les 21 jours. Ils donnent l’assaut s’ils ont une nette supériorité numérique et tentent une sortie si les forces assiégeantes sont faibles."
+ setting_srw_ai_siege_rare: "Rares"
+ setting_srw_ai_siege_rare_desc: "Les dirigeants contrôlés par l’IA évaluent les sièges en cours tous les 60 jours. Les mêmes conditions d’effectifs s’appliquent."
+ setting_srw_ai_siege_frequent: "Fréquents"
+ setting_srw_ai_siege_frequent_desc: "Les dirigeants contrôlés par l’IA évaluent les sièges en cours tous les 7 jours. Les mêmes conditions d’effectifs s’appliquent."
+ setting_srw_ai_siege_off: "Désactivé"
+ setting_srw_ai_siege_off_desc: "Seuls les joueurs peuvent ordonner les assauts et les sorties de garnison de Siege Reworked."

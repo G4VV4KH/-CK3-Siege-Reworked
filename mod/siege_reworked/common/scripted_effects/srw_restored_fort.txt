@@ -1,0 +1,54 @@
+﻿# Returning a county can also return military control after a confirmed siege.
+# Recheck that force the next day. Expiring references cannot outlive the war.
+srw_remember_restored_fort = {
+	save_scope_as = srw_site
+	set_variable = { name = srw_reoccupation_token value = var:srw_token days = 7 }
+	set_variable = { name = srw_reoccupation_war value = var:srw_war days = 7 }
+	set_variable = { name = srw_reoccupation_owner value = scope:srw_cession_owner days = 7 }
+	set_variable = { name = srw_reoccupation_controller value = var:srw_controller days = 7 }
+	set_variable = { name = srw_reoccupation_attacker value = var:srw_attacker days = 7 }
+	set_variable = { name = srw_reoccupation_defender value = var:srw_defender days = 7 }
+	set_variable = { name = srw_reoccupation_army value = var:srw_besieger days = 7 }
+	var:srw_besieger = { set_variable = { name = srw_reoccupation_site value = scope:srw_site days = 7 } }
+	save_scope_value_as = { name = srw_reoccupation_token value = var:srw_token }
+	trigger_event = { on_action = srw_recheck_restored_fort days = 1 }
+}
+srw_forget_restored_fort = {
+	if = { limit = { var:srw_reoccupation_army.var:srw_reoccupation_site ?= this }
+		var:srw_reoccupation_army = { remove_variable = srw_reoccupation_site }
+	}
+	remove_variable = srw_reoccupation_token
+	remove_variable = srw_reoccupation_war
+	remove_variable = srw_reoccupation_owner
+	remove_variable = srw_reoccupation_controller
+	remove_variable = srw_reoccupation_attacker
+	remove_variable = srw_reoccupation_defender
+	remove_variable = srw_reoccupation_army
+}
+
+# Returning legal ownership can leave the stationary army outside any siege. A
+# single arrival asks CK3 to recalculate the siege without moving that army.
+srw_send_restored_fort_courier = {
+	set_variable = { name = srw_besieger value = var:srw_reoccupation_army }
+	set_variable = { name = srw_attacker value = var:srw_reoccupation_attacker }
+	set_variable = { name = srw_defender value = var:srw_reoccupation_defender }
+	set_variable = { name = srw_controller value = var:srw_reoccupation_controller }
+	set_variable = { name = srw_war value = var:srw_reoccupation_war }
+	# The previous transaction can still have a dated watchdog in the queue.
+	change_global_variable = { name = srw_sequence add = 1 }
+	set_variable = { name = srw_token value = global_var:srw_sequence }
+	save_scope_value_as = { name = srw_courier_token value = var:srw_token }
+	set_variable = { name = srw_stage value = 4 }
+	set_variable = { name = srw_capitulating value = yes }
+	set_variable = { name = srw_entered_age value = 0 }
+	set_variable = { name = srw_capture_retried value = yes }
+	save_scope_as = srw_restoring_surrender_site
+	srw_start_capture = yes
+	srw_forget_restored_fort = yes
+	if = { limit = { has_variable = srw_capitulating }
+		if = { limit = { exists = var:srw_relief_regiment }
+			trigger_event = { on_action = srw_finish_restored_fort_courier days = 3 }
+		}
+		else = { srw_finish_engagement = yes }
+	}
+}

@@ -1,0 +1,4 @@
+﻿l_simp_chinese:
+ srw_defenders_tip: "守军中有#bold [Max_CFixedPoint(Subtract_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), '(CFixedPoint)0')|0]#!人可以参战，[Min_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor'))|0]人留守要塞。"
+ srw_defenders_physical_tip: "$srw_defenders_tip$\n该地产最近一次统计的实际守军人数为[Siege.GetProvince.GetHolding.GetCurrentGarrisonSize]。"
+ srw_report_reserve_tooltip: "除必须留守要塞的人手外，守军还需要有兵可派。"

@@ -1,0 +1,47 @@
+﻿macro = {
+    description = "Native breach inferred from the siege object without opening its window."
+    definition = "SrwMapNativeBreach(Conflict)"
+    replace_with = "GuiScope.SetRoot(Conflict.GetProvince.MakeScope).AddScope('srw_attackers',MakeScopeValue(IntToFixedPoint(Conflict.GetAttackerMen))).AddScope('srw_native_cost',MakeScopeValue(IntToFixedPoint(Conflict.CalculateAssaultCasualties))).AddScope('srw_native_assault_enabled',MakeScopeBool(Conflict.EnableAssaultButton)).AddScope('srw_small_rate',MakeScopeValue(GetDefineAtIndex('NSiege','BREACH_ASSAULT_TICK_PERCENTAGE_CASULATIES','(int32)0'))).AddScope('srw_large_rate',MakeScopeValue(GetDefineAtIndex('NSiege','BREACH_ASSAULT_TICK_PERCENTAGE_CASULATIES','(int32)1'))).ScriptValue(Select_CString(Conflict.GetProvince.IsValid,'srw_observed_breach','srw_map_intact_walls'))"
+}
+
+macro = {
+    description = "Breach visible on this siege including an ongoing campaign at the same walls."
+    definition = "SrwMapWalls(Conflict)"
+    replace_with = "GuiScope.SetRoot(Conflict.GetProvince.MakeScope).AddScope('srw_siege_id',MakeScopeFlag(UIntToString(Conflict.GetID))).AddScope('srw_breach',MakeScopeValue(SrwMapNativeBreach(Conflict))).ScriptValue(Select_CString(Conflict.GetProvince.IsValid,'srw_assault_breach','srw_map_intact_walls'))"
+}
+
+macro = {
+    description = "Breach of the holding currently selected in the siege window."
+    definition = "SrwWindowWalls(Conflict)"
+    replace_with = "GuiScope.SetRoot(Conflict.GetProvince.MakeScope).AddScope('srw_siege_id',MakeScopeFlag(UIntToString(Conflict.GetID))).AddScope('srw_breach',MakeScopeValue(IntToFixedPoint(SiegeWindow.GetBreachStateFrame))).ScriptValue(Select_CString(Conflict.GetProvince.IsValid,'srw_assault_breach','srw_map_intact_walls'))"
+}
+
+macro = {
+    description = "Defenders remaining at the walls or mustered into their regiment."
+    definition = "SrwMapHeadcount(Conflict)"
+    replace_with = "GuiScope.SetRoot(Conflict.GetProvince.MakeScope).AddScope('srw_siege_id',MakeScopeFlag(UIntToString(Conflict.GetID))).AddScope('srw_current',MakeScopeValue(IntToFixedPoint(Conflict.GetProvince.GetHolding.GetCurrentGarrisonSize))).ScriptValue(Select_CString(Conflict.GetProvince.IsValid,'srw_map_headcount','srw_map_empty'))"
+}
+
+macro = {
+    description = "Natural holding capacity, including while the temporary casualty ceiling is active."
+    definition = "SrwMapCapacity(Conflict)"
+    replace_with = "GuiScope.SetRoot(Conflict.GetProvince.MakeScope).AddScope('srw_maximum',MakeScopeValue(IntToFixedPoint(Conflict.GetProvince.GetHolding.GetMaxGarrisonSize))).ScriptValue(Select_CString(Conflict.GetProvince.IsValid,'srw_map_capacity','srw_map_empty'))"
+}
+
+macro = {
+    description = "Count above the garrison reserve for the manpower bar."
+    definition = "SrwMapStrength(Conflict)"
+    replace_with = "Max_CFixedPoint(Subtract_CFixedPoint(SrwMapHeadcount(Conflict),Conflict.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')),'(CFixedPoint)0')"
+}
+
+macro = {
+    description = "Count above the garrison reserve for the manpower bar."
+    definition = "SrwMapLimit(Conflict)"
+    replace_with = "Max_CFixedPoint(Subtract_CFixedPoint(SrwMapCapacity(Conflict),Conflict.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')),'(CFixedPoint)1')"
+}
+
+macro = {
+    description = "Percentage of defenders above the surrender threshold already lost."
+    definition = "SrwManpowerPressure(Conflict)"
+    replace_with = "Max_CFixedPoint(Subtract_CFixedPoint('(CFixedPoint)100',Multiply_CFixedPoint(Divide_CFixedPoint(SrwMapStrength(Conflict),SrwMapLimit(Conflict)),'(CFixedPoint)100')),'(CFixedPoint)0')"
+}

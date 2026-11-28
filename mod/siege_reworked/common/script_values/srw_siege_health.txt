@@ -1,0 +1,36 @@
+﻿# Days of an active, unblocked siege. The first day is counted once its
+# native siege identity and the opposing war have been established.
+srw_shortage_day = 45
+srw_starvation_day = 90
+srw_siege_health_interval = 30
+srw_shortage_percent = 5
+srw_starvation_percent = 10
+srw_recurrent_hunger_percent = 5
+srw_sickness_chance = 20
+srw_outbreak_percent = 3
+srw_epidemic_percent = 6
+
+# Casualties per single deployed engine per active day. Siege towers and
+# ladders facilitate native siege progress but do not bombard defenders.
+srw_engine_casualties = {
+	value = 0
+	if = { limit = { OR = { is_maa_type = onager is_maa_type = ballista } } value = 0.03 }
+	else_if = { limit = { is_maa_type = mangonel } value = 0.05 }
+	else_if = { limit = { is_maa_type = trebuchet } value = 0.08 }
+	else_if = { limit = { OR = { is_maa_type = bombard is_maa_type = cannon } } value = 0.12 }
+	multiply = maa_current_troops_count
+}
+srw_siege_health_month = {
+	value = var:srw_attr_days
+	modulo = srw_siege_health_interval
+}
+
+# A blockade costs a steady share of the natural garrison on each unblocked
+# siege day. Guns, shortage and disease are additional losses.
+srw_blockade_loss = {
+    value = var:srw_attr_current
+    if = { limit = { has_variable = srw_loss_natural } value = var:srw_loss_natural }
+    subtract = srw_garrison_floor
+    divide = { value = fort_level multiply = 25 add = 640 min = 640 max = 980 }
+    min = 0.25
+}

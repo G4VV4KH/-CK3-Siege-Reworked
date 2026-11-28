@@ -1,0 +1,11 @@
+﻿l_russian:
+ srw_map_intact: "Стены целы"
+ srw_map_small: "Малый пролом"
+ srw_map_large: "Большой пролом"
+ srw_map_siege_tip: "#T [Siege.GetName]#!\nГарнизон  #bold [SrwMapHeadcount(Siege)|0] / [SrwMapCapacity(Siege)|0]#!\n[SelectLocalization(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]\nПорог капитуляции  [Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')|0]"
+ srw_retained_breach_tip: "#T [SelectLocalization(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]#!\nВ стенах сохранился пролом от предыдущего штурма."
+ srw_native_breach_tip: "[SiegeWindow.GetBreachStateTooltip]"
+ srw_window_garrison_count: "Гарнизон  [SrwMapHeadcount(SiegeWindow.GetSiege)|0] / [SrwMapCapacity(SiegeWindow.GetSiege)|0]"
+ srw_blockade_fire: "Потери от обстрела за день"
+ srw_blockade_daily: "[SiegeWindow.GetSiege.GetProvince.MakeScope.ScriptValue('srw_display_artillery')|2]"
+ srw_blockade_tip: "При действующей блокаде осадные орудия ежедневно наносят потери защитникам. Численность гарнизона также сокращают голод и болезни."

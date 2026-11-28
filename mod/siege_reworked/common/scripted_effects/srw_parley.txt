@@ -1,0 +1,173 @@
+﻿srw_open_parley = {
+	if = { limit = { srw_parley_allowed = yes } srw_ask_guard_commander = yes }
+	else = { srw_muster_after_terms = yes }
+}
+srw_ask_guard_commander = {
+	srw_select_guard_commander = { OWNER = var:srw_defender }
+	if = {
+		limit = { exists = scope:srw_guard_commander }
+		scope:srw_guard_commander = { save_scope_as = srw_terms_captain }
+		var:srw_attacker = { save_scope_as = srw_terms_judge }
+		barony = { save_scope_as = srw_terms_town }
+		set_variable = { name = srw_terms_captain value = scope:srw_terms_captain }
+		set_variable = { name = srw_parley_last_siege value = var:srw_siege_id days = 30 }
+		set_variable = { name = srw_parley_attackers value = scope:srw_attackers }
+		set_variable = { name = srw_parley value = 1 }
+		scope:srw_terms_captain = { trigger_event = srw_parley.1 }
+	}
+	else = { srw_muster_after_terms = yes }
+}
+srw_muster_after_terms = {
+	remove_variable = srw_parley
+	set_variable = { name = srw_entered_age value = 0 }
+	if = { limit = { has_variable = srw_settle_target } srw_attrition_forget_settlement = yes }
+	if = { limit = { has_variable = srw_loss_natural } srw_attrition_clear_physical = yes }
+	if = { limit = { has_variable = srw_loss_debt }
+		set_variable = { name = srw_loss_debt value = 0 }
+		set_variable = { name = srw_attr_current value = var:srw_original }
+	}
+	add_province_modifier = srw_muster
+	barony_controller ?= { force_character_skill_recalculation = yes }
+}
+srw_decide_terms = {
+	set_variable = { name = srw_terms_verdict value = $VERDICT$ }
+	set_variable = { name = srw_parley value = 4 }
+}
+srw_deliver_terms = {
+	if = {
+		limit = {
+			srw_parley_allowed = yes
+			srw_surrender_force_present = yes
+			srw_terms_captain_at_fort = yes
+			NOT = { srw_cap_has_competing_army = { WAR = scope:srw_site.var:srw_war LEADER = scope:srw_site.var:srw_attacker DEFENDER = scope:srw_site.var:srw_defender } }
+		}
+		srw_snapshot_guard_roster = { OWNER = var:srw_defender CAPTAIN = var:srw_terms_captain LIST = srw_terms_roster }
+		every_in_list = {
+			variable = srw_terms_roster
+			set_variable = { name = srw_safe_at value = scope:srw_site days = 10 }
+			set_variable = { name = srw_safe_from value = scope:srw_site.var:srw_attacker days = 10 }
+			set_variable = { name = srw_safe_war value = scope:srw_site.var:srw_war days = 10 }
+			set_variable = { name = srw_safe_controller value = scope:srw_site.var:srw_controller days = 10 }
+		}
+		remove_variable = srw_parley
+		set_variable = { name = srw_capitulating value = yes }
+		set_variable = { name = srw_terms_delivery value = yes }
+		set_variable = { name = srw_stage value = 4 }
+		set_variable = { name = srw_entered_age value = 0 }
+		srw_start_capture = yes
+		if = { limit = { has_variable = srw_terms_delivery NOT = { exists = var:srw_relief_regiment } } srw_finish_engagement = yes }
+	}
+	else = { srw_finish_engagement = yes }
+}
+
+# Called only by CK3's siege-completion callback. A relief army or an unrelated
+# occupation in the same barony cannot execute a verdict or create a title promise.
+srw_complete_terms = {
+	if = { limit = {
+		has_variable = srw_terms_delivery
+		root ?= var:srw_attacker scope:war ?= var:srw_war
+		scope:previous_controller ?= var:srw_controller
+	}
+		save_scope_as = srw_site
+		var:srw_attacker = { save_scope_as = srw_terms_judge }
+		var:srw_terms_captain ?= { save_scope_as = srw_terms_captain }
+		remove_variable = srw_terms_delivery
+		if = { limit = { srw_title_was_offered = yes }
+			if = { limit = { srw_title_terms_allowed = no }
+				srw_finish_title_offer = { MESSAGE = srw_parley.rule_closed TYPE = event_generic_neutral_text }
+			}
+			else_if = { limit = { var:srw_terms_verdict ?= 2 }
+				remove_variable = srw_title_attempted
+				remove_variable = srw_title_granted
+				if = { limit = { exists = scope:srw_terms_captain } srw_record_castle_promise = yes }
+				if = { limit = { has_variable = srw_title_granted }
+					srw_finish_title_offer = { MESSAGE = srw_parley.granted TYPE = event_generic_good_text }
+				}
+				else_if = { limit = { has_variable = srw_title_attempted }
+					srw_finish_title_offer = { MESSAGE = srw_parley.transfer_failed TYPE = event_generic_neutral_text }
+				}
+				else = { srw_finish_title_offer = { MESSAGE = srw_parley.unavailable TYPE = event_generic_neutral_text } }
+			}
+			else = { srw_finish_title_offer = { MESSAGE = srw_parley.passage TYPE = event_generic_neutral_text } }
+		}
+		else_if = { limit = { var:srw_terms_verdict ?= 3 srw_parley_allowed = yes }
+			scope:srw_terms_judge = { add_prestige = -250 }
+			every_in_list = {
+				variable = srw_terms_roster
+				limit = { is_alive = yes is_in_army = no is_imprisoned = no location ?= scope:srw_site }
+				death = { death_reason = death_execution killer = scope:srw_terms_judge }
+			}
+		}
+	}
+}
+# The reply is news for the besieger. A completed or interrupted title offer
+# has one final report for each human party, even after loading an older save.
+srw_send_title_answer = {
+	var:srw_terms_captain ?= { save_scope_as = srw_terms_captain }
+	var:srw_attacker ?= {
+		if = { limit = { is_ai = no }
+			send_interface_message = { type = event_generic_neutral_text title = $MESSAGE$_t desc = $MESSAGE$_desc }
+		}
+	}
+}
+srw_finish_title_offer = {
+	if = { limit = { NOT = { has_variable = srw_title_reported } }
+		set_variable = { name = srw_title_reported value = yes }
+		county = { save_scope_as = srw_terms_county }
+		var:srw_terms_captain ?= { save_scope_as = srw_terms_captain }
+		var:srw_attacker ?= { save_scope_as = srw_terms_judge }
+		scope:srw_terms_judge ?= {
+			if = { limit = { is_ai = no } send_interface_message = { type = $TYPE$ title = $MESSAGE$_t desc = $MESSAGE$_desc } }
+		}
+		scope:srw_terms_captain ?= {
+			if = { limit = { is_ai = no } send_interface_message = { type = $TYPE$ title = $MESSAGE$_t desc = $MESSAGE$_desc } }
+		}
+	}
+}
+srw_await_occupation_receipt = {
+	if = { limit = { NOT = { has_variable = srw_receipt_pending } }
+		set_variable = { name = srw_receipt_pending value = yes }
+		save_scope_value_as = { name = srw_receipt_token value = var:srw_token }
+		trigger_event = { on_action = srw_expire_occupation_receipt days = 1 }
+	}
+}
+srw_clear_terms = {
+	if = { limit = { srw_title_was_offered = yes NOT = { has_variable = srw_title_reported } }
+		save_scope_as = srw_site
+		if = { limit = { srw_title_terms_allowed = no }
+			srw_finish_title_offer = { MESSAGE = srw_parley.rule_closed TYPE = event_generic_neutral_text }
+		}
+		else_if = { limit = { srw_same_war_and_controller = no }
+			srw_finish_title_offer = { MESSAGE = srw_parley.war_changed TYPE = event_generic_neutral_text }
+		}
+		else_if = { limit = { srw_original_army_at_fort = no }
+			srw_finish_title_offer = { MESSAGE = srw_parley.camp_gone TYPE = event_generic_neutral_text }
+		}
+		else_if = { limit = { srw_terms_captain_at_fort = no }
+			srw_finish_title_offer = { MESSAGE = srw_parley.captain_gone TYPE = event_generic_neutral_text }
+		}
+		else = { srw_finish_title_offer = { MESSAGE = srw_parley.interrupted TYPE = event_generic_neutral_text } }
+	}
+	remove_variable = srw_title_reported
+	remove_variable = srw_receipt_pending
+	remove_variable = srw_receipt_expired
+	remove_variable = srw_title_attempted
+	remove_variable = srw_title_granted
+	remove_variable = srw_title_offer
+	if = { limit = { has_variable = srw_terms_delivery }
+		every_in_list = {
+			variable = srw_terms_roster
+			limit = { var:srw_safe_at ?= scope:srw_site var:srw_safe_from ?= scope:srw_site.var:srw_attacker }
+			remove_variable = srw_safe_at
+			remove_variable = srw_safe_from
+			remove_variable = srw_safe_war
+			remove_variable = srw_safe_controller
+		}
+	}
+	clear_variable_list = srw_terms_roster
+	remove_variable = srw_parley
+	remove_variable = srw_parley_attackers
+	remove_variable = srw_terms_delivery
+	remove_variable = srw_terms_verdict
+	remove_variable = srw_terms_captain
+}

@@ -1,0 +1,87 @@
+﻿srw_ai_review_days = {
+    value = 21
+    if = { limit = { has_game_rule = srw_ai_siege_rare } value = 60 }
+    else_if = { limit = { has_game_rule = srw_ai_siege_frequent } value = 7 }
+}
+
+# The threshold is expressed in levy-equivalents per defender who will actually
+# muster. Stone-wall guards gain both better arms and holding advantage at each
+# effective tier. Tribal and camp formations use their own troop profiles.
+srw_ai_assault_strength = {
+    value = 2.35
+    if = { limit = { srw_camp_holding = yes } value = 2 }
+    else_if = { limit = { has_holding_type = tribal_holding }
+        value = srw_wall_tier multiply = 0.3 add = 2.1
+    }
+    else_if = { limit = { srw_wall_tier = 1 } value = 3 }
+    else_if = { limit = { srw_wall_tier = 2 } value = 3.8 }
+    else_if = { limit = { srw_wall_tier = 3 } value = 5 }
+    else_if = { limit = { srw_wall_tier = 4 } value = 6.6 }
+    else_if = { limit = { srw_wall_tier = 5 } value = 8.5 }
+    multiply = { value = scope:srw_current subtract = srw_garrison_floor min = 1 }
+    multiply = srw_ai_leadership_factor
+}
+srw_ai_leadership_factor = {
+    value = 100
+    if = { limit = { exists = scope:srw_guard_commander }
+        add = scope:srw_guard_commander.martial
+        add = "scope:srw_guard_commander.modifier_value(advantage)"
+        add = "scope:srw_guard_commander.modifier_value(defender_advantage)"
+    }
+    if = { limit = { exists = scope:srw_besieger.army_commander }
+        subtract = scope:srw_besieger.army_commander.martial
+        subtract = "scope:srw_besieger.army_commander.modifier_value(advantage)"
+        subtract = "scope:srw_besieger.army_commander.modifier_value(attacker_advantage)"
+    }
+    min = 80 max = 125 divide = 100
+}
+# While the artillery still has intact walls and a substantial garrison to work
+# on, a moderately superior army waits for a breach or 25/30/35% manpower loss.
+srw_ai_wait_for_losses = {
+    value = 25
+    if = { limit = { srw_wall_tier >= 4 } value = 35 }
+    else_if = { limit = { srw_wall_tier >= 2 } value = 30 }
+}
+# Every fighting soldier has already been counted once. These conservative
+# premiums distinguish fielded professionals from levies and non-fighting guns.
+srw_ai_regiment_premium = {
+    value = 0.2
+    if = { limit = { OR = { is_unit_type = heavy_infantry is_unit_type = gunpowder } } value = 0.75 }
+    else_if = { limit = { OR = { is_unit_type = pikemen is_unit_type = heavy_cavalry } } value = 0.5 }
+    else_if = { limit = { OR = { is_unit_type = archers is_unit_type = skirmishers } } value = 0.3 }
+    multiply = maa_current_troops_count
+}
+srw_ai_sortie_limit = {
+    value = scope:srw_current
+    subtract = srw_garrison_floor
+    multiply = 1.15
+}
+
+srw_blockading_troops = {
+    value = 0
+    every_army_in_location = {
+        limit = {
+            srw_besieges_hostile_fort = { PROVINCE = scope:srw_province }
+            army_is_moving = no is_army_in_combat = no army_size > 0
+            scope:srw_war = {
+                OR = {
+                    AND = { is_attacker = prev.army_owner is_defender = scope:srw_defender }
+                    AND = { is_defender = prev.army_owner is_attacker = scope:srw_defender }
+                }
+            }
+        }
+        add = army_size
+    }
+}
+
+# Early assaults on intact major castles require 2 or 3 fielded professional
+# infantry per resident defender, in addition to the full numerical advantage.
+srw_ai_infantry_required = {
+    value = srw_wall_tier
+    subtract = 2
+    multiply = scope:srw_current
+}
+srw_ai_assault_infantry = {
+    value = 0
+    if = { limit = { exists = scope:srw_ai_line } value = scope:srw_ai_line }
+}

@@ -1,0 +1,8 @@
+﻿# Both the map and combat use the breach retained for this specific siege.
+srw_assault_breach = {
+	value = 1
+	if = { limit = { exists = scope:srw_breach } value = scope:srw_breach }
+	if = { limit = { has_variable = srw_attr_breach var:srw_attr_id ?= scope:srw_siege_id }
+		min = var:srw_attr_breach
+	}
+}

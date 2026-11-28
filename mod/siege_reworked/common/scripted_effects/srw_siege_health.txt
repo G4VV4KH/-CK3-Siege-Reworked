@@ -1,0 +1,186 @@
+﻿# Province scope. Only an active hostile fort gets its own dated timer.
+srw_attr_schedule = {
+	if = {
+		limit = { NOT = { has_variable = srw_attr_timer } }
+		set_variable = { name = srw_attr_timer value = yes }
+		trigger_event = { on_action = srw_attr_pulse days = 1 }
+	}
+}
+srw_attr_adopt = {
+	if = {
+		limit = { NOT = { has_global_variable = srw_attr_adopted } }
+		set_global_variable = { name = srw_attr_adopted value = yes }
+		every_ruler = { limit = { is_at_war = yes }
+			every_army = { limit = { is_army_in_siege = yes exists = location.barony_controller }
+				location = { srw_attr_schedule = yes }
+			}
+		}
+	}
+}
+
+srw_attr_drop_reader = {
+	if = {
+		limit = { exists = var:srw_attr_reader }
+		save_scope_as = srw_attr_site
+		var:srw_attr_reader = { remove_list_variable = { name = srw_attr_forts target = scope:srw_attr_site } }
+	}
+	remove_variable = srw_attr_reader
+}
+srw_attr_acquire_reader = {
+	if = {
+		limit = { OR = { NOT = { exists = var:srw_attr_reader } var:srw_attr_reader ?= { is_ai = yes } } }
+		srw_attr_drop_reader = yes
+		save_scope_as = srw_attr_site
+		clear_saved_scope = srw_attr_driver
+		random_player = { limit = { is_alive = yes }
+			save_scope_as = srw_attr_driver
+			add_to_variable_list = { name = srw_attr_forts target = scope:srw_attr_site }
+		}
+		if = { limit = { exists = scope:srw_attr_driver } set_variable = { name = srw_attr_reader value = scope:srw_attr_driver } }
+	}
+}
+srw_attr_reset = {
+	if = { limit = { has_variable = srw_capitulating } srw_finish_engagement = yes }
+	if = { limit = { NOT = { has_variable = srw_settle_target } } srw_attrition_clear_physical = yes }
+	remove_variable = srw_attr_id
+	remove_variable = srw_cap_attempt
+	remove_variable = srw_attr_owner
+	remove_variable = srw_attr_war
+	remove_variable = srw_attr_defender
+	remove_variable = srw_attr_leader
+	remove_variable = srw_attr_current
+	remove_variable = srw_attr_days
+	remove_variable = srw_attr_food
+	remove_variable = srw_attr_breach
+	remove_variable = srw_attr_health
+	remove_variable = srw_attr_rate
+	remove_variable = srw_loss_debt
+	remove_variable = srw_attr_blocked
+	remove_variable = srw_attr_grace
+}
+srw_attr_stop = {
+	if = { limit = { has_variable = srw_capitulating } srw_finish_engagement = yes }
+	srw_attrition_settle_on_lift = yes
+	srw_attr_reset = yes
+	srw_attr_drop_reader = yes
+	remove_variable = srw_attr_seen
+}
+
+# A native GUI sample identifies the actual siege object and reads its physical
+# holding. World decisions and exposure days are driven by srw_attr_pulse.
+srw_attr_accept_reading = {
+	if = {
+		limit = {
+			has_variable = srw_attr_id
+			OR = { NOT = { var:srw_attr_id ?= scope:srw_siege_id }
+				NOT = { barony_controller ?= var:srw_attr_owner } NOT = { exists = var:srw_attr_war } }
+		}
+		srw_attr_reset = yes
+	}
+	if = {
+		limit = {
+			exists = scope:srw_sieging_ruler
+			OR = {
+				NOT = { has_variable = srw_attr_id }
+				NOT = { var:srw_attr_leader ?= scope:srw_sieging_ruler }
+				NOT = { var:srw_attr_defender ?= { is_alive = yes } }
+			}
+		}
+		scope:srw_sieging_ruler = { srw_resolve_siege = { MODE = 1 } }
+		if = {
+			limit = { exists = scope:srw_defender exists = scope:srw_war }
+			# Replacing a war leader in the same native siege does not restock the fort.
+			if = { limit = { NOT = { has_variable = srw_attr_id } }
+				set_variable = { name = srw_attr_id value = scope:srw_siege_id }
+				set_variable = { name = srw_attr_days value = 0 }
+				set_variable = { name = srw_attr_health value = 1 }
+				set_variable = { name = srw_attr_food value = 1 }
+				set_variable = { name = srw_loss_debt value = 0 }
+				set_variable = { name = srw_attr_rate value = 0 }
+			}
+			set_variable = { name = srw_attr_owner value = barony_controller }
+			set_variable = { name = srw_attr_war value = scope:srw_war }
+			set_variable = { name = srw_attr_defender value = scope:srw_defender }
+			set_variable = { name = srw_attr_leader value = scope:srw_sieging_ruler }
+		}
+	}
+	if = {
+		limit = { has_variable = srw_attr_id }
+		srw_assault_recover_camp = yes
+		set_variable = { name = srw_attr_current value = scope:srw_current }
+		srw_attrition_resume_settlement = yes
+		if = { limit = { scope:srw_siege_blocked = yes } set_variable = { name = srw_attr_blocked value = yes } }
+		else = { remove_variable = srw_attr_blocked }
+		if = { limit = { has_variable = srw_capitulating }
+            save_scope_as = srw_site
+            if = { limit = { OR = {
+                    NOT = { scope:srw_siege_id = var:srw_siege_id } scope:srw_siege_blocked = yes
+                    NOT = { scope:srw_sieging_ruler ?= var:srw_attacker }
+                    NOT = { srw_surrender_force_present = yes } srw_cap_has_competing_army = { WAR = scope:srw_site.var:srw_war LEADER = scope:srw_site.var:srw_attacker DEFENDER = scope:srw_site.var:srw_defender }
+                } }
+                srw_finish_engagement = yes
+            }
+        }
+        else_if = { limit = { NOT = { has_variable = srw_stage } }
+            srw_attrition_physical_tick = yes
+            srw_try_capitulation = yes
+        }
+	}
+}
+
+srw_attr_percent_loss = {
+	set_local_variable = { name = srw_attr_event_loss value = {
+		value = srw_attrition_effective_current multiply = $PERCENT$ divide = 100 round = yes
+	} }
+	change_variable = { name = srw_loss_debt add = local_var:srw_attr_event_loss }
+}
+
+srw_attr_day = {
+	# Only armies on the attacking side of this siege's war contribute.
+	save_scope_as = srw_attr_site
+	set_local_variable = { name = srw_attr_men value = 0 }
+	set_local_variable = { name = srw_attr_fire value = 0 }
+	every_army_in_location = {
+		limit = {
+			is_army_in_siege = yes is_army_in_combat = no army_is_moving = no army_size > 0
+			scope:srw_attr_site.var:srw_attr_war = { OR = {
+				AND = { is_attacker = prev.army_owner is_defender = scope:srw_attr_site.var:srw_attr_defender }
+				AND = { is_defender = prev.army_owner is_attacker = scope:srw_attr_site.var:srw_attr_defender }
+			} }
+		}
+		change_local_variable = { name = srw_attr_men add = army_size }
+		every_army_maa_regiment = {
+			limit = { is_unit_type = siege_weapon NOT = { is_maa_type = srw_surrender_party } }
+			change_local_variable = { name = srw_attr_fire add = srw_engine_casualties }
+		}
+	}
+	set_variable = { name = srw_attr_rate value = local_var:srw_attr_fire }
+	if = {
+		limit = { local_var:srw_attr_men > var:srw_attr_current NOT = { has_variable = srw_attr_blocked } }
+		change_variable = { name = srw_attr_days add = 1 }
+		change_variable = { name = srw_loss_debt add = local_var:srw_attr_fire }
+		change_variable = { name = srw_loss_debt add = srw_blockade_loss }
+		if = { limit = { var:srw_attr_days = srw_shortage_day }
+			set_variable = { name = srw_attr_food value = 2 }
+			srw_attr_percent_loss = { PERCENT = srw_shortage_percent }
+		}
+		else_if = { limit = { var:srw_attr_days = srw_starvation_day }
+			set_variable = { name = srw_attr_food value = 3 }
+			srw_attr_percent_loss = { PERCENT = srw_starvation_percent }
+		}
+		else_if = { limit = { var:srw_attr_days > srw_starvation_day srw_siege_health_month = 0 }
+			srw_attr_percent_loss = { PERCENT = srw_recurrent_hunger_percent }
+		}
+		if = { limit = { srw_siege_health_month = 0 var:srw_attr_health < 3 }
+			random = { chance = srw_sickness_chance
+				change_variable = { name = srw_attr_health add = 1 }
+				if = { limit = { var:srw_attr_health = 2 } srw_attr_percent_loss = { PERCENT = srw_outbreak_percent } }
+				else = { srw_attr_percent_loss = { PERCENT = srw_epidemic_percent } }
+			}
+		}
+		# A settlement at its last 25 cannot owe casualties against future reinforcements.
+		set_local_variable = { name = srw_attr_available value = { value = var:srw_attr_current subtract = srw_garrison_floor min = 0 } }
+		clamp_variable = { name = srw_loss_debt min = 0 max = local_var:srw_attr_available }
+	}
+	else = { set_variable = { name = srw_attr_rate value = 0 } }
+}

@@ -1,0 +1,10 @@
+﻿l_english:
+ srw_attr_stocked: "The fort has supplies"
+ srw_attr_shortage: "Supplies are running short"
+ srw_attr_starving: "The garrison is starving"
+ srw_attr_healthy: "The garrison is healthy"
+ srw_attr_outbreak: "Disease inside the walls"
+ srw_attr_epidemic: "Epidemic inside the walls"
+ srw_attr_food_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_food_name')]#!\nDays under effective siege: [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_days').GetValueWithDefault('(CFixedPoint)0')|0].\nOn day 45 the garrison loses 5% of its remaining strength. On day 90 it loses 10%, then another 5% every 30 days."
+ srw_attr_health_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_health_name')]#!\nEvery 30 days of effective siege there is a 20% chance of an outbreak or of an existing outbreak spreading. The first outbreak costs 3% of the remaining garrison, and an epidemic costs a further 6%."
+ srw_attr_bombardment_tooltip: "#T Bombardment#!\nDeployed siege engines inflict [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_rate').GetValueWithDefault('(CFixedPoint)0')|2] garrison casualties per active day. Fractions carry forward to the next day.\nThe holding updates its manpower periodically. Casualties awaiting that update: [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_loss_debt').GetValueWithDefault('(CFixedPoint)0')|1]."

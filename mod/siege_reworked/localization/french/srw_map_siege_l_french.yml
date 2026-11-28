@@ -1,0 +1,11 @@
+﻿l_french:
+ srw_map_intact: "Murs intacts"
+ srw_map_small: "Petite brèche"
+ srw_map_large: "Grande brèche"
+ srw_map_siege_tip: "#T [Siege.GetName]#!\nGarnison : #bold [SrwMapHeadcount(Siege)|0] / [SrwMapCapacity(Siege)|0]#!\n[SelectLocalization(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]\nSeuil de capitulation : [Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')|0]"
+ srw_retained_breach_tip: "#T [SelectLocalization(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]#!\nLa brèche ouverte lors du précédent assaut est toujours là."
+ srw_native_breach_tip: "[SiegeWindow.GetBreachStateTooltip]"
+ srw_window_garrison_count: "Garnison : [SrwMapHeadcount(SiegeWindow.GetSiege)|0] / [SrwMapCapacity(SiegeWindow.GetSiege)|0]"
+ srw_blockade_fire: "Pertes quotidiennes dues aux engins"
+ srw_blockade_daily: "[SiegeWindow.GetSiege.GetProvince.MakeScope.ScriptValue('srw_display_artillery')|2]"
+ srw_blockade_tip: "Les engins de siège en position infligent des pertes chaque jour de blocus effectif. La faim et la maladie affaiblissent aussi la garnison."

@@ -1,0 +1,4 @@
+﻿l_german:
+ srw_defenders_tip: "#bold [Max_CFixedPoint(Subtract_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), '(CFixedPoint)0')|0]#! Soldaten der Garnison können ins Feld ziehen. In der Festung verbleiben [Min_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor'))|0]."
+ srw_defenders_physical_tip: "$srw_defenders_tip$\nZuletzt erfasste Garnisonsstärke des Besitztums: [Siege.GetProvince.GetHolding.GetCurrentGarrisonSize]."
+ srw_report_reserve_tooltip: "Die Garnison braucht zusätzliche Soldaten, da ein Teil der Verteidiger in der Festung bleiben muss."

@@ -1,0 +1,159 @@
+﻿srw_ai_schedule = {
+    if = {
+        limit = { NOT = { has_variable = srw_ai_timer } NOT = { has_game_rule = srw_ai_siege_off } }
+        set_variable = { name = srw_ai_timer value = yes }
+        trigger_event = { on_action = srw_ai_review_fort days = srw_ai_review_days }
+    }
+}
+
+# Once per saved campaign on first install. The normal path is the native army
+# entry hook; existing stationary sieges need just this initial adoption.
+srw_ai_adopt_sieges = {
+    if = {
+        limit = { NOT = { has_global_variable = srw_ai_enrolled } NOT = { has_game_rule = srw_ai_siege_off } }
+        set_global_variable = { name = srw_ai_enrolled value = yes }
+        every_ruler = {
+            limit = { is_at_war = yes }
+            every_army = {
+                limit = { is_army_in_siege = yes exists = location.barony_controller }
+                location = { srw_ai_schedule = yes }
+            }
+        }
+    }
+}
+
+# The reader is a native data source, never the AI commander. A player can
+# take the same fort's row for a report or a manual order while a read is pending.
+srw_ai_clear_reader = {
+    if = {
+        limit = { has_variable = srw_ai_reader }
+        if = {
+            limit = {
+                exists = var:srw_ai_reader
+                NOT = { var:srw_driver ?= var:srw_ai_reader }
+                NOT = { var:srw_ui_requester ?= var:srw_ai_reader }
+            }
+            var:srw_ai_reader = { save_scope_as = srw_driver }
+            srw_unwatch_province = yes
+        }
+        remove_variable = srw_ai_reader
+    }
+}
+
+# Character scope: the player client supplies a synchronized measurement of
+# this particular fort, even when both war leaders are independent AI rulers.
+srw_ai_evaluate = {
+    save_scope_as = srw_ai_client
+    if = {
+        limit = {
+            NOT = { has_game_rule = srw_ai_siege_off }
+            scope:srw_siege_valid = yes
+            exists = scope:srw_sieging_ruler
+            scope:srw_current > srw_garrison_floor
+            scope:srw_attackers > 0
+            scope:srw_province = {
+                srw_can_order_engagement = yes
+                NOT = { has_variable = srw_ui_requester }
+                NOT = { var:srw_ai_last_siege ?= scope:srw_siege_id }
+            }
+        }
+        # Resolve the verified actual besieging realm, opposing defender and war once.
+        scope:srw_sieging_ruler = { srw_resolve_siege = { MODE = 1 } }
+        if = {
+            limit = { exists = scope:srw_besieger exists = scope:srw_defender exists = scope:srw_war }
+            if = {
+                limit = { scope:srw_sieging_ruler = { is_ai = yes } scope:srw_siege_blocked = no }
+                scope:srw_province = { srw_ai_survey_assault = yes }
+            }
+            if = {
+                limit = {
+                    scope:srw_sieging_ruler = { is_ai = yes }
+                    scope:srw_siege_blocked = no
+                    scope:srw_ai_fighters > scope:srw_current
+                    scope:srw_ai_attack >= scope:srw_ai_required
+                    trigger_if = {
+                        limit = { exists = scope:srw_siege_progress }
+                        scope:srw_siege_progress < 90
+                    }
+                    trigger_if = {
+                        limit = { scope:srw_ai_attack < scope:srw_ai_overwhelming }
+                        trigger_if = {
+                            limit = { scope:srw_ai_bombardment > 0 scope:srw_province = { srw_assault_breach = 1 NOT = { srw_camp_holding = yes } } }
+                            exists = scope:srw_siege_progress
+                            scope:srw_siege_progress >= scope:srw_province.srw_ai_wait_for_losses
+                        }
+                        trigger_if = {
+                            limit = { scope:srw_province = { srw_assault_breach = 1 srw_wall_tier >= 4 } scope:srw_siege_progress < 50 }
+                            scope:srw_province = { srw_ai_assault_infantry >= srw_ai_infantry_required }
+                        }
+                    }
+                }
+                scope:srw_sieging_ruler = { save_scope_as = srw_ai_commander }
+                scope:srw_ai_client = { save_scope_as = srw_driver }
+                scope:srw_province = { srw_ai_commit = { MODE = 1 } }
+            }
+            else_if = {
+                limit = {
+                    scope:srw_defender = { is_ai = yes }
+                    scope:srw_province.barony_controller = { is_ai = yes }
+                    OR = { scope:srw_siege_blocked = no scope:srw_blocked_by_garrison = yes }
+                    scope:srw_attackers <= scope:srw_province.srw_ai_sortie_limit
+                }
+                scope:srw_defender = { save_scope_as = srw_ai_commander }
+                scope:srw_ai_client = { save_scope_as = srw_driver }
+                scope:srw_province = { srw_ai_commit = { MODE = 2 } }
+            }
+        }
+    }
+    scope:srw_province = { srw_ai_clear_reader = yes }
+}
+
+# A review measures only stationary formations supporting the besieger in this
+# war. Siege engines contribute to the decision to wait, never to fighting men.
+srw_ai_survey_assault = {
+    set_local_variable = { name = srw_ai_fighters value = 0 }
+    set_local_variable = { name = srw_ai_professional_bonus value = 0 }
+    set_local_variable = { name = srw_ai_line value = 0 }
+    set_local_variable = { name = srw_ai_bombardment value = 0 }
+    every_army_in_location = {
+        limit = {
+            srw_besieges_hostile_fort = { PROVINCE = scope:srw_province }
+            army_is_moving = no is_army_in_combat = no army_size > 0
+            scope:srw_war = { OR = {
+                AND = { is_attacker = prev.army_owner is_defender = scope:srw_defender }
+                AND = { is_defender = prev.army_owner is_attacker = scope:srw_defender }
+            } }
+        }
+        change_local_variable = { name = srw_ai_fighters add = army_size }
+        every_army_maa_regiment = {
+            if = { limit = { is_unit_type = siege_weapon }
+                change_local_variable = { name = srw_ai_fighters subtract = maa_current_troops_count }
+                change_local_variable = { name = srw_ai_bombardment add = srw_engine_casualties }
+            }
+            else = {
+                change_local_variable = { name = srw_ai_professional_bonus add = srw_ai_regiment_premium }
+                if = { limit = { OR = {
+                    is_unit_type = skirmishers is_unit_type = archers is_unit_type = pikemen is_unit_type = heavy_infantry is_unit_type = gunpowder
+                } } change_local_variable = { name = srw_ai_line add = maa_current_troops_count } }
+            }
+        }
+    }
+    srw_select_guard_commander = { OWNER = scope:srw_defender }
+    save_scope_value_as = { name = srw_ai_fighters value = local_var:srw_ai_fighters }
+    save_scope_value_as = { name = srw_ai_line value = local_var:srw_ai_line }
+    save_scope_value_as = { name = srw_ai_bombardment value = local_var:srw_ai_bombardment }
+    save_scope_value_as = { name = srw_ai_attack value = { value = local_var:srw_ai_fighters add = local_var:srw_ai_professional_bonus } }
+    save_scope_value_as = { name = srw_ai_required value = srw_ai_assault_strength }
+    save_scope_value_as = { name = srw_ai_overwhelming value = { value = scope:srw_ai_required multiply = 1.8 } }
+}
+
+srw_ai_commit = {
+    set_variable = { name = srw_ai_orderer value = scope:srw_ai_commander }
+    srw_order_engagement = { MODE = $MODE$ }
+    if = {
+        limit = { has_variable = srw_stage }
+        # A repulsed AI attack cannot turn into repeated immediate charges.
+        set_variable = { name = srw_ai_last_siege value = scope:srw_siege_id days = 90 }
+    }
+    else = { remove_variable = srw_ai_orderer }
+}

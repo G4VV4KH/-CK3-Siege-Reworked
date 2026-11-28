@@ -1,0 +1,5 @@
+﻿srw_show_local_map_siege = {
+    scope = province
+    saved_scopes = { srw_viewer }
+    is_shown = { srw_local_map_siege_known = { VIEWER = scope:srw_viewer } }
+}

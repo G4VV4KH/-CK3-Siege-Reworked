@@ -1,0 +1,84 @@
+﻿srw_remove_province_modifier = {
+	if = {
+		limit = { has_province_modifier = $MODIFIER$ }
+		remove_province_modifier = $MODIFIER$
+	}
+}
+
+srw_clear_wall_advantage = {
+	srw_remove_province_modifier = { MODIFIER = srw_walls_1 }
+	srw_remove_province_modifier = { MODIFIER = srw_walls_2 }
+	srw_remove_province_modifier = { MODIFIER = srw_walls_3 }
+	srw_remove_province_modifier = { MODIFIER = srw_walls_4 }
+	srw_remove_province_modifier = { MODIFIER = srw_walls_5 }
+}
+srw_grant_wall_advantage = {
+	if = { limit = { var:srw_wall_tier = 1 } add_province_modifier = srw_walls_1 }
+	else_if = { limit = { var:srw_wall_tier = 2 } add_province_modifier = srw_walls_2 }
+	else_if = { limit = { var:srw_wall_tier = 3 } add_province_modifier = srw_walls_3 }
+	else_if = { limit = { var:srw_wall_tier = 4 } add_province_modifier = srw_walls_4 }
+	else_if = { limit = { var:srw_wall_tier = 5 } add_province_modifier = srw_walls_5 }
+}
+
+srw_clear_return_modifiers = {
+	srw_remove_province_modifier = { MODIFIER = srw_return_8192 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_4096 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_2048 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_1024 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_512 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_256 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_128 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_64 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_32 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_16 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_8 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_4 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_2 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_1 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_fine_64 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_fine_32 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_fine_16 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_fine_8 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_fine_4 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_fine_2 }
+	srw_remove_province_modifier = { MODIFIER = srw_return_fine_1 }
+}
+
+srw_apply_return_bit = {
+	if = {
+		limit = { var:srw_remainder >= $WEIGHT$ }
+		add_province_modifier = $MODIFIER$
+		change_variable = { name = srw_remainder subtract = $WEIGHT$ }
+	}
+}
+
+srw_change_return_cap = {
+	srw_clear_return_modifiers = yes
+	clamp_variable = { name = srw_units min = 0 max = 1638399 }
+	set_variable = { name = srw_remainder value = var:srw_units }
+	srw_apply_return_bit = { WEIGHT = 819200 MODIFIER = srw_return_8192 }
+	srw_apply_return_bit = { WEIGHT = 409600 MODIFIER = srw_return_4096 }
+	srw_apply_return_bit = { WEIGHT = 204800 MODIFIER = srw_return_2048 }
+	srw_apply_return_bit = { WEIGHT = 102400 MODIFIER = srw_return_1024 }
+	srw_apply_return_bit = { WEIGHT = 51200 MODIFIER = srw_return_512 }
+	srw_apply_return_bit = { WEIGHT = 25600 MODIFIER = srw_return_256 }
+	srw_apply_return_bit = { WEIGHT = 12800 MODIFIER = srw_return_128 }
+	srw_apply_return_bit = { WEIGHT = 6400 MODIFIER = srw_return_64 }
+	srw_apply_return_bit = { WEIGHT = 3200 MODIFIER = srw_return_32 }
+	srw_apply_return_bit = { WEIGHT = 1600 MODIFIER = srw_return_16 }
+	srw_apply_return_bit = { WEIGHT = 800 MODIFIER = srw_return_8 }
+	srw_apply_return_bit = { WEIGHT = 400 MODIFIER = srw_return_4 }
+	srw_apply_return_bit = { WEIGHT = 200 MODIFIER = srw_return_2 }
+	srw_apply_return_bit = { WEIGHT = 100 MODIFIER = srw_return_1 }
+	srw_apply_return_bit = { WEIGHT = 64 MODIFIER = srw_return_fine_64 }
+	srw_apply_return_bit = { WEIGHT = 32 MODIFIER = srw_return_fine_32 }
+	srw_apply_return_bit = { WEIGHT = 16 MODIFIER = srw_return_fine_16 }
+	srw_apply_return_bit = { WEIGHT = 8 MODIFIER = srw_return_fine_8 }
+	srw_apply_return_bit = { WEIGHT = 4 MODIFIER = srw_return_fine_4 }
+	srw_apply_return_bit = { WEIGHT = 2 MODIFIER = srw_return_fine_2 }
+	srw_apply_return_bit = { WEIGHT = 1 MODIFIER = srw_return_fine_1 }
+	remove_variable = srw_remainder
+	# A changed modifier can be visible in script for weeks before the holding
+	# recomputes its numeric cap. Do not refill from the previous displayed max.
+	set_variable = { name = srw_cap_wait value = 0 }
+}

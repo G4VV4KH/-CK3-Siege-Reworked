@@ -1,0 +1,10 @@
+﻿on_army_enter_province = { on_actions = { srw_cap_changed_forces } }
+srw_cap_changed_forces = {
+    trigger = { scope:army.location = { has_variable = srw_capitulating } }
+    effect = { scope:army.location = {
+        save_scope_as = srw_site
+        if = { limit = { OR = { NOT = { srw_same_war_and_controller = yes } srw_cap_has_competing_army = { WAR = scope:srw_site.var:srw_war LEADER = scope:srw_site.var:srw_attacker DEFENDER = scope:srw_site.var:srw_defender } } }
+            srw_finish_engagement = yes
+        }
+    } }
+}

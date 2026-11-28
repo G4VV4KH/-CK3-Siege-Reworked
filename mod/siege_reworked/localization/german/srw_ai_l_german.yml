@@ -1,0 +1,10 @@
+﻿l_german:
+ rule_srw_ai_siege_frequency: "Siege Reworked – Sturmangriffe und Ausfälle der KI"
+ setting_srw_ai_siege_normal: "Normal"
+ setting_srw_ai_siege_normal_desc: "KI-Herrscher beurteilen laufende Belagerungen alle 21 Tage. Bei deutlicher zahlenmäßiger Überlegenheit greifen sie an. Ist das Belagerungsheer schwach, wagen sie einen Ausfall."
+ setting_srw_ai_siege_rare: "Selten"
+ setting_srw_ai_siege_rare_desc: "KI-Herrscher beurteilen laufende Belagerungen alle 60 Tage. Für die Truppenstärke gelten dieselben Voraussetzungen."
+ setting_srw_ai_siege_frequent: "Häufig"
+ setting_srw_ai_siege_frequent_desc: "KI-Herrscher beurteilen laufende Belagerungen alle 7 Tage. Für die Truppenstärke gelten dieselben Voraussetzungen."
+ setting_srw_ai_siege_off: "Deaktiviert"
+ setting_srw_ai_siege_off_desc: "Nur Spieler können die Sturmangriffe und Garnisonsausfälle von Siege Reworked anordnen."

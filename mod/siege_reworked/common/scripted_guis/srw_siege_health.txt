@@ -1,0 +1,20 @@
+﻿srw_attr_bootstrap = {
+	scope = character
+	is_shown = { NOT = { has_global_variable = srw_attr_adopted } }
+	effect = { srw_attr_adopt = yes }
+}
+srw_attr_read_due = {
+	scope = character saved_scopes = { srw_province }
+	is_shown = { scope:srw_province = { var:srw_attr_reader ?= root NOT = { var:srw_attr_seen ?= current_date } } }
+}
+srw_attr_read = {
+	scope = character saved_scopes = { srw_province srw_current srw_maximum srw_siege_id srw_siege_blocked srw_sieging_ruler }
+	effect = {
+		scope:srw_province = {
+			if = { limit = { var:srw_attr_reader ?= root NOT = { var:srw_attr_seen ?= current_date } }
+				set_variable = { name = srw_attr_seen value = current_date }
+				srw_attr_accept_reading = yes
+			}
+		}
+	}
+}

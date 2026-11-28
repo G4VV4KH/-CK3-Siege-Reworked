@@ -1,0 +1,52 @@
+﻿# Vanilla enforces this minimum on fortified holdings. Observe the actual count
+# as well: a weak or previously occupied garrison can already be below the cap.
+# The installed NDomain define evaluates to zero in script. Native tests
+# observed 25. The muster also recognizes a stable lower cap with an altered floor.
+srw_garrison_floor = 25
+
+# The siege object exposes the native daily cost even with the window closed.
+# CK3 truncates each percentage to whole soldiers. Equal costs cannot establish
+# the larger breach, so retain the smaller confirmed benefit.
+srw_small_breach_cost = {
+	value = scope:srw_attackers
+	multiply = scope:srw_small_rate
+	divide = 100
+	floor = yes
+}
+srw_large_breach_cost = {
+	value = scope:srw_attackers
+	multiply = scope:srw_large_rate
+	divide = 100
+	floor = yes
+}
+srw_observed_breach = {
+	value = 1
+	if = {
+		limit = { OR = { scope:srw_native_cost > 0 scope:srw_native_assault_enabled = yes } }
+		value = 2
+		if = {
+			limit = {
+				srw_small_breach_cost != srw_large_breach_cost
+				scope:srw_native_cost = srw_large_breach_cost
+			}
+			value = 3
+		}
+	}
+}
+
+# One tier per three fort levels. Apply the holding limits before accounting
+# for an actual breach or a prolonged siege.
+srw_wall_tier = {
+	value = fort_level
+	add = 2
+	divide = 3
+	floor = yes
+	min = 1
+	max = 5
+	if = { limit = { has_holding_type = tribal_holding } max = 2 }
+	if = { limit = { exists = scope:srw_siege_progress scope:srw_siege_progress >= 50 } subtract = 1 }
+	if = { limit = { srw_assault_breach >= 2 } subtract = 1 }
+	if = { limit = { srw_assault_breach >= 3 } subtract = 1 }
+	min = 0
+	if = { limit = { srw_camp_holding = yes } max = 0 }
+}

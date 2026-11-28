@@ -1,0 +1,10 @@
+﻿l_korean:
+ srw_attr_stocked: "요새 보급품 충분"
+ srw_attr_shortage: "보급품 부족"
+ srw_attr_starving: "굶주리는 수비대"
+ srw_attr_healthy: "수비대 건강 양호"
+ srw_attr_outbreak: "성 안에 질병 발생"
+ srw_attr_epidemic: "성 안에 역병 확산"
+ srw_attr_food_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_food_name')]#!\n실제로 포위된 기간은 [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_days').GetValueWithDefault('(CFixedPoint)0')|0]일입니다.\n수비대는 45일째에 남은 병력의 5%, 90일째에 10%를 잃습니다. 이후에는 30일마다 남은 병력의 5%를 잃습니다."
+ srw_attr_health_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_health_name')]#!\n실제 포위 기간 30일마다 20% 확률로 질병이 발생하거나 기존 질병이 확산됩니다. 처음 발생하면 남은 수비 병력의 3%를 잃고, 역병으로 번지면 6%를 더 잃습니다."
+ srw_attr_bombardment_tooltip: "#T 포격#!\n배치한 공성 무기는 실제 포위가 유지되는 날마다 수비대에 [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_rate').GetValueWithDefault('(CFixedPoint)0')|2]명의 피해를 줍니다. 소수점 이하는 다음 날로 이월됩니다.\n봉토의 수비 병력은 주기적으로 갱신됩니다. 다음 갱신에 반영될 손실은 [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_loss_debt').GetValueWithDefault('(CFixedPoint)0')|1]명입니다."

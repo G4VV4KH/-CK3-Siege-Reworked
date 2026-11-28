@@ -1,0 +1,12 @@
+﻿srw_parley_current = {
+	srw_parley_allowed = yes
+	exists = scope:srw_site
+	scope:srw_site = {
+		var:srw_token ?= scope:srw_expected_token var:srw_stage ?= 1
+		var:srw_parley ?= $STEP$
+		var:srw_terms_captain ?= scope:srw_terms_captain
+		var:srw_attacker ?= scope:srw_terms_judge
+		scope:srw_terms_captain = { is_alive = yes is_imprisoned = no is_in_army = no location ?= scope:srw_site }
+		srw_surrender_force_present = yes
+	}
+}

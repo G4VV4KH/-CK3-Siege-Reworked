@@ -1,0 +1,63 @@
+﻿# Once the besiegers leave, a final holding refresh can still be outstanding.
+# Carry its exact headcount separately from the food and illness of that siege.
+srw_attrition_settle_on_lift = {
+	if = {
+		limit = {
+			NOT = { has_variable = srw_stage } NOT = { has_variable = srw_settle_target }
+			has_variable = srw_attr_current has_variable = srw_loss_debt
+			OR = { var:srw_loss_debt >= 1 has_variable = srw_loss_natural }
+			barony_controller ?= var:srw_attr_owner exists = var:srw_attr_reader
+		}
+		set_variable = { name = srw_settle_target value = srw_attrition_effective_current }
+		set_variable = { name = srw_settle_controller value = barony_controller }
+		set_variable = { name = srw_settle_reader value = var:srw_attr_reader }
+		set_variable = { name = srw_settle_live value = yes days = 120 }
+		save_scope_as = srw_settle_site
+		var:srw_settle_reader = { add_to_variable_list = { name = srw_settlements target = scope:srw_settle_site } }
+		trigger_event = { on_action = srw_settlement_expiry days = 121 }
+	}
+}
+srw_attrition_forget_settlement = {
+	save_scope_as = srw_settle_site
+	var:srw_settle_reader ?= { remove_list_variable = { name = srw_settlements target = scope:srw_settle_site } }
+	remove_variable = srw_settle_reader
+	remove_variable = srw_settle_target
+	remove_variable = srw_settle_controller
+	remove_variable = srw_settle_live
+	remove_variable = srw_settle_seen
+}
+srw_attrition_resume_settlement = {
+	if = { limit = { has_variable = srw_settle_target }
+		if = { limit = { barony_controller ?= var:srw_settle_controller }
+			set_variable = { name = srw_loss_debt value = {
+				value = scope:srw_current subtract = var:srw_settle_target min = 0
+			} }
+			if = { limit = { has_variable = srw_loss_natural }
+				set_variable = { name = srw_loss_before value = scope:srw_current }
+			}
+		}
+		else = { srw_attrition_clear_physical = yes }
+		srw_attrition_forget_settlement = yes
+	}
+}
+srw_attrition_settle_read = {
+	if = {
+		limit = { has_variable = srw_settle_target NOT = { has_variable = srw_attr_id } NOT = { has_variable = srw_stage } }
+		if = { limit = { barony_controller ?= var:srw_settle_controller scope:srw_maximum >= scope:srw_current
+			scope:srw_current > var:srw_settle_target }
+			set_variable = { name = srw_loss_debt value = { value = scope:srw_current subtract = var:srw_settle_target } }
+			set_variable = { name = srw_loss_before value = scope:srw_current }
+			srw_attrition_physical_tick = yes
+		}
+		else = {
+			if = { limit = { barony_controller ?= var:srw_settle_controller
+				scope:srw_current = scope:srw_maximum scope:srw_current <= var:srw_settle_target }
+				refill_garrison = yes
+			}
+			srw_attrition_clear_physical = yes
+			srw_attrition_forget_settlement = yes
+			remove_variable = srw_loss_debt
+			remove_variable = srw_loss_before
+		}
+	}
+}

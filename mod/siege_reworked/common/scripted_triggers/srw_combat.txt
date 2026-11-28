@@ -1,0 +1,83 @@
+﻿srw_can_order_engagement = {
+	NOT = { has_variable = srw_stage }
+	exists = barony_controller
+	srw_assailable_holding = yes
+}
+
+# Province scope, with native holding counts supplied by the observer.
+srw_muster_clamp_observed = {
+	var:srw_stage ?= 1
+	scope:srw_current < var:srw_original
+	scope:srw_maximum < var:srw_original
+	scope:srw_current <= scope:srw_maximum
+	OR = { NOT = { has_variable = srw_last_muster_max } scope:srw_maximum <= var:srw_last_muster_max }
+}
+
+srw_camp_holding = {
+	OR = { has_holding_type = nomad_holding has_holding_type = herder_holding }
+}
+
+srw_assailable_holding = {
+	OR = { fort_level > 0 srw_camp_holding = yes }
+}
+
+srw_guard_type = {
+	OR = {
+		is_maa_type = srw_garrison_guard
+		is_maa_type = srw_tribal_guard
+		is_maa_type = srw_camp_riders
+		is_maa_type = srw_wall_guard_1
+		is_maa_type = srw_wall_guard_2
+		is_maa_type = srw_wall_guard_3
+		is_maa_type = srw_wall_guard_4
+		is_maa_type = srw_wall_guard_5
+	}
+}
+
+# The original army, its original owner, the opposing party, the war and the
+# holding controller all matter. A replacement army cannot inherit an order.
+srw_same_war_and_controller = {
+	exists = var:srw_war
+	exists = var:srw_defender
+	exists = var:srw_attacker
+	exists = var:srw_controller
+	barony_controller = var:srw_controller
+	var:srw_defender = { is_alive = yes }
+	var:srw_attacker = { is_alive = yes }
+	var:srw_war = {
+		any_war_participant = { this = scope:srw_site.var:srw_defender }
+		any_war_participant = { this = scope:srw_site.var:srw_attacker }
+	}
+}
+srw_original_army_at_fort = {
+	exists = var:srw_besieger
+	var:srw_besieger = {
+		army_owner = scope:srw_site.var:srw_attacker
+		location = scope:srw_site
+	}
+}
+srw_same_siege = {
+	srw_same_war_and_controller = yes
+	srw_original_army_at_fort = yes
+	scope:srw_siege_valid = yes
+	var:srw_siege_id = scope:srw_siege_id
+	var:srw_besieger = { is_army_in_siege = yes is_army_in_combat = no army_is_moving = no army_size > 0 }
+}
+
+# Both immediate and deferred surrender must still belong to the original
+# stationary besieger. Combat teardown can leave the finished side visible
+# in the callback; no unrelated combat or hostile reinforcement is eligible.
+srw_surrender_force_present = {
+	srw_same_war_and_controller = yes srw_original_army_at_fort = yes
+	var:srw_besieger = {
+		army_size > 0 army_is_moving = no is_army_in_siege = yes
+		OR = { is_army_in_combat = no AND = { exists = scope:srw_site.var:srw_battle involved_combat_side.combat ?= scope:srw_site.var:srw_battle } }
+	}
+	NOT = {
+		any_army_in_location = {
+			army_size > 0
+			OR = { is_army_in_combat = yes army_owner = { is_at_war_with = scope:srw_site.var:srw_attacker } }
+			NOT = { exists = scope:srw_site.var:srw_battle involved_combat_side.combat ?= scope:srw_site.var:srw_battle }
+		}
+	}
+}

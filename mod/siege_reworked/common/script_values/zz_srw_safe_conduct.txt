@@ -1,0 +1,54 @@
+﻿siege_base_capture_chance = {
+	value = 35
+
+	# Dynasty Perk: Practiced Kidnappers
+	if = {
+		limit = {
+			scope:occupant = {
+				dynasty ?= { has_dynasty_perk = fp1_pillage_legacy_3 }
+			}
+		}
+		add = 20
+	}
+	# Personal Tenet: Human Sacrifice
+	if = {
+		limit = {
+			scope:occupant = {
+				has_personal_tenet_flag = tenet_human_sacrifice_siege_capture_chance
+			}
+		}
+		add = 25
+	}
+	# peasants capture and kill more nobles
+	if = {
+		limit = {
+			scope:occupant = { has_variable = rebel_leader_peasants }
+			is_lowborn = no
+		}
+		add = 20
+	}
+	# Cultural Parameter: State Ransoms
+	if = {
+		limit = {
+			OR = {
+				# Either you're involved in large groups of the holding surrendering...
+				scope:barony.culture = { has_cultural_parameter = characters_more_likely_to_be_captured_in_sieges }
+				# ... or you know your liege will pay your ransom.
+				scope:barony.holder.culture = { has_cultural_parameter = characters_more_likely_to_be_captured_in_sieges }
+			}
+			# Ransoms or no, the primary participants & their heirs know better than to surrender.
+			character_is_potential_valuable_prisoner = no
+			# And independent characters likewise have no incentive.
+			top_liege != this
+		}
+		add = 50
+	}
+	# Only named soldiers in a negotiated handover of this fort, to this
+	# occupier, in this war, receive safe conduct during vanilla processing.
+	if = {
+		limit = { exists = var:srw_safe_at
+			var:srw_safe_at ?= scope:barony.title_province var:srw_safe_from ?= scope:occupant
+			var:srw_safe_war ?= scope:war var:srw_safe_controller ?= scope:previous_controller }
+		value = -1000
+	}
+}

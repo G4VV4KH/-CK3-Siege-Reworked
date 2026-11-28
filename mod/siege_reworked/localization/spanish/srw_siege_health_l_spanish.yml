@@ -1,0 +1,10 @@
+﻿l_spanish:
+ srw_attr_stocked: "La fortaleza tiene provisiones"
+ srw_attr_shortage: "Escasean las provisiones"
+ srw_attr_starving: "La guarnición se muere de hambre"
+ srw_attr_healthy: "La guarnición goza de buena salud"
+ srw_attr_outbreak: "Enfermedad intramuros"
+ srw_attr_epidemic: "Epidemia intramuros"
+ srw_attr_food_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_food_name')]#!\nDías de asedio efectivo: [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_days').GetValueWithDefault('(CFixedPoint)0')|0].\nEl día 45, la guarnición pierde el 5 % de los efectivos que le quedan. El día 90 pierde el 10 % y, a partir de entonces, otro 5 % cada 30 días."
+ srw_attr_health_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_health_name')]#!\nCada 30 días de asedio efectivo hay un 20 % de probabilidad de que surja un brote o se propague uno ya existente. El primer brote se cobra el 3 % de la guarnición restante. Si se convierte en epidemia, se pierde otro 6 %."
+ srw_attr_bombardment_tooltip: "#T Bombardeo#!\nLas máquinas de asedio desplegadas causan [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_rate').GetValueWithDefault('(CFixedPoint)0')|2] bajas en la guarnición por día de asedio efectivo. Las fracciones se acumulan de un día para otro.\nLa posesión actualiza sus efectivos periódicamente. Bajas pendientes de descontar: [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_loss_debt').GetValueWithDefault('(CFixedPoint)0')|1]."

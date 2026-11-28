@@ -1,0 +1,40 @@
+﻿srw_check_camp_report = {
+	scope = character
+	saved_scopes = { srw_sampled_camp srw_current }
+	effect = {
+		if = {
+			limit = {
+				exists = scope:srw_sampled_camp
+				is_target_in_variable_list = { name = srw_camps_to_check target = scope:srw_sampled_camp }
+			}
+			remove_list_variable = { name = srw_camps_to_check target = scope:srw_sampled_camp }
+			if = {
+				limit = { has_variable = srw_reports_enabled }
+				save_scope_as = srw_subscriber
+				scope:srw_sampled_camp = {
+					random_army_in_location = {
+						limit = {
+							srw_besieges_hostile_fort = { PROVINCE = scope:srw_sampled_camp }
+							OR = {
+								army_owner = scope:srw_subscriber
+								scope:srw_subscriber = { srw_defends_against_army = { ARMY = prev PROVINCE = scope:srw_sampled_camp } }
+							}
+						}
+						save_scope_as = srw_report_besieger
+					}
+				}
+				if = {
+					limit = { exists = scope:srw_report_besieger }
+					if = {
+						limit = { scope:srw_current > srw_garrison_floor }
+						scope:srw_report_besieger = { srw_notice_army = yes }
+					}
+					else_if = {
+						limit = { NOT = { is_target_in_variable_list = { name = srw_reported_forts target = scope:srw_sampled_camp } } }
+						add_to_variable_list = { name = srw_reported_forts target = scope:srw_sampled_camp }
+					}
+				}
+			}
+		}
+	}
+}

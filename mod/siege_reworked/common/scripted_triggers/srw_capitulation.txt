@@ -1,0 +1,19 @@
+﻿# A participant in the siege's war can reinforce its side. An enemy relief
+# army or a rival siege from a separate war invalidates this transfer.
+srw_cap_has_competing_army = {
+    any_army_in_location = {
+        army_size > 0
+        OR = {
+            is_army_in_combat = yes
+            army_owner = { is_at_war_with = $LEADER$ }
+            AND = {
+                NOT = { army_owner = $LEADER$ }
+                OR = { is_army_in_siege = yes army_owner = { is_at_war_with = $DEFENDER$ } }
+                NOT = { $WAR$ = { OR = {
+                    AND = { is_attacker = prev.army_owner is_defender = $DEFENDER$ }
+                    AND = { is_defender = prev.army_owner is_attacker = $DEFENDER$ }
+                } } }
+            }
+        }
+    }
+}

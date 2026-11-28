@@ -1,0 +1,101 @@
+﻿on_combat_start = { on_actions = { srw_battle_started } }
+srw_battle_started = {
+	trigger = { location = { OR = { var:srw_stage ?= 2 var:srw_stage ?= 4 } } }
+	effect = {
+		location = {
+			save_scope_as = srw_site
+			if = { limit = { var:srw_stage = 4 } srw_start_return = yes }
+			else = { srw_bind_battle = yes }
+		}
+	}
+}
+
+on_combat_end_winner = { on_actions = { srw_battle_finished } }
+srw_battle_finished = {
+	trigger = { combat.location = { has_variable = srw_stage var:srw_stage = 2 } }
+	effect = { srw_resolve_battle_winner = yes }
+}
+on_combat_end_loser = { on_actions = { srw_battle_finished_loser } }
+srw_battle_finished_loser = {
+	trigger = { combat.location = { has_variable = srw_stage var:srw_stage = 2 NOT = { has_variable = srw_battle_won } } }
+	effect = { enemy_side = { srw_resolve_battle_winner = yes } }
+}
+
+on_siege_completion = { on_actions = { srw_holding_changed_hands } }
+on_liberation_siege_completion = { on_actions = { srw_holding_changed_hands } }
+on_army_enter_province = { on_actions = { srw_capture_army_left } }
+srw_capture_army_left = {
+	trigger = {
+		exists = scope:army.var:srw_capture_site
+		NOT = { scope:army.location = scope:army.var:srw_capture_site }
+	}
+	effect = {
+		scope:army.var:srw_capture_site = {
+			save_scope_as = srw_site
+			if = {
+				limit = {
+					var:srw_stage = 4
+					OR = { var:srw_besieger = scope:army var:srw_capture_army = scope:army }
+				}
+				srw_start_return = yes
+			}
+		}
+	}
+}
+srw_holding_changed_hands = {
+	trigger = { scope:barony.title_province = { has_variable = srw_stage } }
+	effect = { scope:barony.title_province = { if = { limit = { has_variable = srw_capitulating } srw_cap_native_occupation = yes } else_if = { limit = { has_variable = srw_stage } srw_finish_engagement = yes } } }
+}
+
+# Combat can finish while no observer widgets are running. Wait until the next
+# native day so CK3 has removed the combat before dispatching a surrender party.
+srw_settle_finished_battle = {
+	trigger = {
+		has_variable = srw_token var:srw_token = scope:srw_expected_token
+		var:srw_stage = 2 has_variable = srw_battle_won
+	}
+	effect = {
+		save_scope_as = srw_site
+		if = { limit = { exists = var:srw_controller barony_controller = var:srw_controller } srw_end_battle = yes }
+		else = { srw_finish_engagement = yes }
+	}
+}
+
+# Custom delayed on_action in province scope, retaining the exact generation.
+# A former order waking after cancellation cannot mutate a replacement engagement.
+srw_watchdog = {
+	trigger = { has_variable = srw_token var:srw_token = scope:srw_expected_token }
+	effect = {
+		save_scope_as = srw_site
+		if = {
+			limit = { NOT = { has_variable = srw_missing_eyes } }
+			set_variable = { name = srw_missing_eyes value = 0 }
+		}
+		change_variable = { name = srw_missing_eyes add = 1 }
+		if = {
+			limit = { OR = { NOT = { exists = var:srw_driver } var:srw_driver = { is_ai = yes } } }
+			if = {
+				limit = { exists = var:srw_driver }
+				var:srw_driver = { save_scope_as = srw_driver }
+				srw_unwatch_province = yes
+			}
+			random_player = { limit = { is_alive = yes } save_scope_as = srw_successor }
+			if = {
+				limit = { exists = scope:srw_successor }
+				set_variable = { name = srw_driver value = scope:srw_successor }
+				scope:srw_successor = { save_scope_as = srw_driver }
+				srw_rearm_observer = yes
+			}
+		}
+		else_if = {
+			limit = { var:srw_missing_eyes >= 2 }
+			var:srw_driver = { save_scope_as = srw_driver }
+			srw_rearm_observer = yes
+		}
+		if = {
+			limit = { var:srw_missing_eyes >= 2 }
+			srw_recover_unobserved_engagement = yes
+		}
+		if = { limit = { has_variable = srw_stage } trigger_event = { on_action = srw_watchdog days = 7 } }
+	}
+}

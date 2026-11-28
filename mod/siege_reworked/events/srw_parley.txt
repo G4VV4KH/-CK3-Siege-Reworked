@@ -1,0 +1,96 @@
+﻿namespace = srw_parley
+
+srw_parley.1 = {
+	type = character_event
+	title = srw_parley.1.t
+	desc = srw_parley.1.desc
+	theme = war
+	right_portrait = scope:srw_terms_judge
+	trigger = { this = scope:srw_terms_captain srw_parley_current = { STEP = 1 } }
+	option = {
+		name = srw_parley.hold
+		ai_chance = { base = 80 }
+		custom_tooltip = srw_parley.hold_tip
+		if = { limit = { srw_parley_current = { STEP = 1 } }
+			scope:srw_site = { set_variable = { name = srw_parley value = 3 } }
+		}
+	}
+	option = {
+		name = srw_parley.submit
+		ai_chance = {
+			base = 5
+			modifier = { add = 65 scope:srw_site = { var:srw_parley_attackers >= { value = var:srw_original multiply = 3 } } }
+			modifier = { add = 45 scope:srw_site = { OR = { var:srw_attr_food ?= 3 var:srw_attr_health ?= 3 } } }
+			modifier = { factor = 0.5 has_trait = brave }
+		}
+		custom_tooltip = srw_parley.submit_tip
+		if = { limit = { scope:srw_site = { srw_can_promise_castle = yes } } custom_tooltip = srw_parley.possible_title_tip }
+		else = { custom_tooltip = srw_parley.no_title_tip }
+		if = { limit = { srw_parley_current = { STEP = 1 } }
+			scope:srw_site = { set_variable = { name = srw_parley value = 2 } }
+			scope:srw_terms_judge = { trigger_event = srw_parley.2 }
+		}
+	}
+}
+srw_parley.2 = {
+	type = character_event
+	title = srw_parley.2.t
+	desc = {
+		desc = srw_parley.2.desc
+		triggered_desc = { trigger = { scope:srw_site = { srw_can_promise_castle = no } } desc = srw_parley.2.no_title_desc }
+	}
+	theme = war
+	right_portrait = scope:srw_terms_captain
+	trigger = { this = scope:srw_terms_judge srw_parley_current = { STEP = 2 } }
+	option = {
+		name = srw_parley.free
+		ai_chance = { base = 80 modifier = { factor = 2 has_trait = compassionate } }
+		custom_tooltip = srw_parley.free_tip
+		if = { limit = { srw_parley_current = { STEP = 2 } }
+			scope:srw_site = { srw_decide_terms = { VERDICT = 1 } }
+		}
+	}
+	option = {
+		name = srw_parley.offer
+		trigger = { scope:srw_site = { srw_can_promise_castle = yes } }
+		ai_chance = { base = 25 modifier = { factor = 2 has_trait = just } }
+		custom_tooltip = srw_parley.offer_tip
+		if = { limit = { srw_parley_current = { STEP = 2 } scope:srw_site = { srw_can_promise_castle = yes } }
+			scope:srw_site = { set_variable = { name = srw_title_offer value = yes } set_variable = { name = srw_parley value = 5 } }
+			scope:srw_terms_captain = { trigger_event = srw_parley.3 }
+		}
+	}
+	option = {
+		name = srw_parley.execute
+		ai_chance = { base = 5 modifier = { factor = 6 has_trait = sadistic } modifier = { factor = 0 has_trait = compassionate } }
+		custom_tooltip = srw_parley.execute_tip
+		if = { limit = { srw_parley_current = { STEP = 2 } }
+			scope:srw_site = { srw_decide_terms = { VERDICT = 3 } }
+		}
+	}
+}
+srw_parley.3 = {
+	type = character_event
+	title = srw_parley.3.t
+	desc = srw_parley.3.desc
+	theme = war
+	right_portrait = scope:srw_terms_judge
+	trigger = { this = scope:srw_terms_captain srw_parley_current = { STEP = 5 } scope:srw_site = { srw_can_promise_castle = yes } }
+	option = {
+		name = srw_parley.swear
+		trigger = { scope:srw_site = { srw_can_promise_castle = yes } }
+		ai_chance = { base = 60 modifier = { factor = 2 has_trait = ambitious } }
+		custom_tooltip = srw_parley.swear_tip
+		if = { limit = { srw_parley_current = { STEP = 5 } scope:srw_site = { srw_can_promise_castle = yes } }
+			scope:srw_site = { srw_decide_terms = { VERDICT = 2 } srw_send_title_answer = { MESSAGE = srw_parley.accepted } }
+		}
+	}
+	option = {
+		name = srw_parley.decline
+		ai_chance = { base = 40 modifier = { factor = 2 has_trait = loyal } }
+		custom_tooltip = srw_parley.decline_tip
+		if = { limit = { srw_parley_current = { STEP = 5 } }
+			scope:srw_site = { srw_decide_terms = { VERDICT = 4 } srw_send_title_answer = { MESSAGE = srw_parley.declined } }
+		}
+	}
+}

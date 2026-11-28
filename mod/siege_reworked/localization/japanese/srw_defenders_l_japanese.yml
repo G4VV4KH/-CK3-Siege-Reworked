@@ -1,0 +1,4 @@
+﻿l_japanese:
+ srw_defenders_tip: "守備隊のうち#bold [Max_CFixedPoint(Subtract_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), '(CFixedPoint)0')|0]#!人が戦闘に参加できる。[Min_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor'))|0]人は砦に残る。"
+ srw_defenders_physical_tip: "$srw_defenders_tip$\n領分に記録された直近の守備兵数は[Siege.GetProvince.GetHolding.GetCurrentGarrisonSize]人。"
+ srw_report_reserve_tooltip: "戦闘には、砦に残る守備兵のほかに兵士が必要。"

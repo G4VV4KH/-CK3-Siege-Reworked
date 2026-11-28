@@ -1,0 +1,60 @@
+﻿# An army may enter before CK3 starts its siege. Schedule one native check on
+# the hostile fort; armies in transit produce just that single check.
+on_army_enter_province = { on_actions = { srw_ai_army_arrived } }
+srw_ai_army_arrived = {
+    trigger = {
+        NOT = { has_game_rule = srw_ai_siege_off }
+        exists = scope:army.location.barony_controller
+        scope:army.army_owner = { is_at_war = yes }
+        scope:army.location = { NOT = { has_variable = srw_ai_timer } }
+    }
+    effect = {
+        scope:army = {
+            location = { save_scope_as = srw_province }
+            if = {
+                limit = {
+                    scope:srw_province = { srw_can_order_engagement = yes }
+                    army_owner = {
+                        any_war_enemy = {
+                            OR = { this = scope:srw_province.barony_controller is_liege_or_above_of = scope:srw_province.barony_controller }
+                        }
+                    }
+                }
+                scope:srw_province = { srw_ai_schedule = yes }
+            }
+        }
+    }
+}
+
+srw_ai_review_fort = {
+    trigger = { has_variable = srw_ai_timer }
+    effect = {
+        remove_variable = srw_ai_timer
+        srw_ai_clear_reader = yes
+        save_scope_as = srw_province
+        if = {
+            limit = {
+                NOT = { has_game_rule = srw_ai_siege_off }
+                exists = barony_controller
+                OR = {
+                    has_variable = srw_stage
+                    any_army_in_location = { srw_besieges_hostile_fort = { PROVINCE = scope:srw_province } }
+                }
+            }
+            if = {
+                limit = {
+                    srw_can_order_engagement = yes
+                    NOT = { has_variable = srw_ui_requester }
+                }
+                clear_saved_scope = srw_driver
+                random_player = { limit = { is_alive = yes } save_scope_as = srw_driver }
+                if = {
+                    limit = { exists = scope:srw_driver }
+                    set_variable = { name = srw_ai_reader value = scope:srw_driver }
+                    srw_watch_province = yes
+                }
+            }
+            srw_ai_schedule = yes
+        }
+    }
+}

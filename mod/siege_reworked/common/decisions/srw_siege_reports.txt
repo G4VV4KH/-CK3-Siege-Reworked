@@ -1,0 +1,23 @@
+﻿srw_enable_siege_reports_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_siege_warfare.dds" }
+	decision_group_type = realm
+	desc = srw_enable_siege_reports_decision_desc
+	selection_tooltip = srw_enable_siege_reports_decision_tooltip
+	confirm_text = srw_enable_siege_reports_decision_confirm
+	ai_check_interval = 0
+	ai_potential = { always = no }
+	is_shown = { is_ai = no srw_reports_switched_off = yes }
+	effect = { custom_tooltip = srw_enable_siege_reports_decision_tooltip hidden_effect = { srw_enable_reports = yes } }
+}
+
+srw_disable_siege_reports_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_siege_warfare.dds" }
+	decision_group_type = realm
+	desc = srw_disable_siege_reports_decision_desc
+	selection_tooltip = srw_disable_siege_reports_decision_tooltip
+	confirm_text = srw_disable_siege_reports_decision_confirm
+	ai_check_interval = 0
+	ai_potential = { always = no }
+	is_shown = { is_ai = no srw_reports_switched_off = no }
+	effect = { custom_tooltip = srw_disable_siege_reports_decision_tooltip hidden_effect = { srw_disable_reports = yes } }
+}

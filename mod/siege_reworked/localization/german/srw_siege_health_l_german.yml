@@ -1,0 +1,10 @@
+﻿l_german:
+ srw_attr_stocked: "Die Festung hat Vorräte"
+ srw_attr_shortage: "Die Vorräte gehen zur Neige"
+ srw_attr_starving: "Die Garnison hungert"
+ srw_attr_healthy: "Die Garnison ist gesund"
+ srw_attr_outbreak: "Krankheit hinter den Mauern"
+ srw_attr_epidemic: "Seuche hinter den Mauern"
+ srw_attr_food_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_food_name')]#!\nTage unter wirksamer Belagerung: [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_days').GetValueWithDefault('(CFixedPoint)0')|0].\nAm 45. Tag verliert die Garnison 5 % ihrer verbliebenen Stärke. Am 90. Tag verliert sie 10 %, danach alle 30 Tage weitere 5 %."
+ srw_attr_health_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_health_name')]#!\nAlle 30 Tage wirksamer Belagerung besteht eine Chance von 20 %, dass eine Krankheit ausbricht oder sich ein bestehender Ausbruch ausbreitet. Beim ersten Ausbruch verliert die Garnison 3 % ihrer verbliebenen Stärke. Wird daraus eine Seuche, verliert sie weitere 6 %."
+ srw_attr_bombardment_tooltip: "#T Beschuss#!\nAufgestellte Belagerungswaffen verursachen an jedem wirksamen Belagerungstag [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_rate').GetValueWithDefault('(CFixedPoint)0')|2] Verluste in der Garnison. Bruchteile werden auf den nächsten Tag übertragen.\nDas Besitztum aktualisiert seine Truppenstärke in regelmäßigen Abständen. Noch zu verbuchende Verluste: [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_loss_debt').GetValueWithDefault('(CFixedPoint)0')|1]."

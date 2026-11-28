@@ -1,0 +1,32 @@
+﻿# One timer per fort. It only examines the current pending report request.
+srw_ui_check_request = {
+    trigger = { has_variable = srw_ui_timer }
+    effect = {
+        remove_variable = srw_ui_timer
+        if = {
+            limit = { has_variable = srw_ui_requester }
+            save_scope_as = srw_province
+            var:srw_ui_requester ?= { save_scope_as = srw_driver }
+            if = {
+                limit = {
+                    exists = var:srw_ui_requester var:srw_ui_requester = { is_ai = no is_alive = yes }
+                    exists = var:srw_ui_origin_war var:srw_ui_origin_controller ?= barony_controller
+                }
+                # The ordinary list row may be absent even though the fort is
+                # registered. A pending order has no measured missed weeks:
+                # a committed engagement with positive debt keeps the backup.
+                srw_rearm_observer = yes
+                set_variable = { name = srw_ui_timer value = yes }
+                trigger_event = { on_action = srw_ui_check_request days = 7 }
+            }
+            else = {
+                if = {
+                    limit = { exists = var:srw_ui_requester var:srw_ui_requester = { is_ai = no is_alive = yes } }
+                    var:srw_ui_requester = { srw_order_unavailable = yes }
+                }
+                srw_clear_ui_request = yes
+                srw_unwatch_province = yes
+            }
+        }
+    }
+}

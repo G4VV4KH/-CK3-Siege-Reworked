@@ -1,0 +1,23 @@
+﻿window = {
+	name = srw_siege_health
+	size = { 1 1 } layer = middle alwaystransparent = yes
+	visible = "[GetPlayer.IsValid]"
+	widget = { size = { 1 1 } alwaystransparent = yes
+		state = { name = srw_attr_adopt trigger_when = "[GetScriptedGui('srw_attr_bootstrap').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			duration = 0.05 alpha = 1 on_finish = "[GetScriptedGui('srw_attr_bootstrap').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	vbox = {
+		size = { 1 1 } alwaystransparent = yes
+		datamodel = "[GetPlayer.MakeScope.GetList('srw_attr_forts')]"
+		item = { widget = {
+			size = { 1 1 } alwaystransparent = yes datacontext = "[Scope.Province]"
+			state = { name = srw_attr_check_start trigger_on_create = yes duration = 0.05 alpha = 1 next = srw_attr_check }
+			state = { name = srw_attr_check duration = 0.15 alpha = 1
+				on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And(Province.IsValid,And(Province.HasSiege,GetScriptedGui('srw_attr_read_due').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province',Province.MakeScope).End))),'srw_attr_realm','srw_attr_check'))]" }
+			state = { name = srw_attr_realm duration = 0 alpha = 1
+				on_start = "[PdxGuiWidget.TriggerAnimation(Select_CString(Province.GetSiege.HasSiegingRealm,'srw_attr_sample','srw_attr_check'))]" }
+			state = { name = srw_attr_sample duration = 0 alpha = 1
+				on_start = "[GetScriptedGui('srw_attr_read').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province',Province.MakeScope).AddScope('srw_current',MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum',MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetMaxGarrisonSize))).AddScope('srw_siege_id',MakeScopeFlag(UIntToString(Province.GetSiege.GetID))).AddScope('srw_siege_blocked',MakeScopeBool(Province.GetSiege.IsBlocked)).AddScope('srw_sieging_ruler',Province.GetSiege.GetSiegingRealmCharacter.MakeScope).End)]" next = srw_attr_check }
+		} }
+	}
+}

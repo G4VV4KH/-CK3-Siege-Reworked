@@ -1,0 +1,10 @@
+﻿l_polish:
+ rule_srw_ai_siege_frequency: "Siege Reworked — szturmy i wycieczki wojsk SI"
+ setting_srw_ai_siege_normal: "Zwykła częstotliwość"
+ setting_srw_ai_siege_normal_desc: "Władcy sterowani przez SI oceniają trwające oblężenia co 21 dni. Zarządzają szturm, gdy mają znaczną przewagę liczebną, a gdy siły oblegających są słabe, wysyłają garnizon na wycieczkę."
+ setting_srw_ai_siege_rare: "Rzadko"
+ setting_srw_ai_siege_rare_desc: "Władcy sterowani przez SI oceniają trwające oblężenia co 60 dni. Obowiązują te same wymagania dotyczące liczebności wojsk."
+ setting_srw_ai_siege_frequent: "Często"
+ setting_srw_ai_siege_frequent_desc: "Władcy sterowani przez SI oceniają trwające oblężenia co 7 dni. Obowiązują te same wymagania dotyczące liczebności wojsk."
+ setting_srw_ai_siege_off: "Wyłączone"
+ setting_srw_ai_siege_off_desc: "Tylko gracze mogą zarządzać szturmy i wycieczki garnizonu wprowadzone przez Siege Reworked."

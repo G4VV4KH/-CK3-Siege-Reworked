@@ -1,0 +1,19 @@
+﻿# Province scope. Both the legal restoration and the original military parties
+# must still be intact before the same force can receive its surrender.
+srw_restored_fort_is_still_contested = {
+	county.holder ?= var:srw_reoccupation_owner
+	barony.holder ?= var:srw_reoccupation_owner
+	barony_controller ?= var:srw_reoccupation_controller
+	exists = var:srw_reoccupation_war
+	var:srw_reoccupation_attacker ?= { is_alive = yes }
+	var:srw_reoccupation_defender ?= { is_alive = yes }
+	var:srw_reoccupation_army ?= {
+		location = scope:srw_site army_owner = scope:srw_site.var:srw_reoccupation_attacker
+		army_is_moving = no is_army_in_combat = no army_size > 0
+	}
+	var:srw_reoccupation_war ?= { OR = {
+		AND = { is_attacker = scope:srw_site.var:srw_reoccupation_attacker is_defender = scope:srw_site.var:srw_reoccupation_defender }
+		AND = { is_defender = scope:srw_site.var:srw_reoccupation_attacker is_attacker = scope:srw_site.var:srw_reoccupation_defender }
+	} }
+	NOT = { srw_cap_has_competing_army = { WAR = scope:srw_site.var:srw_reoccupation_war LEADER = scope:srw_site.var:srw_reoccupation_attacker DEFENDER = scope:srw_site.var:srw_reoccupation_defender } }
+}

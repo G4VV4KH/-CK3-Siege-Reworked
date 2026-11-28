@@ -1,0 +1,80 @@
+﻿srw_assault_save_conditions = {
+    set_variable = { name = srw_assault_walls value = srw_assault_breach }
+    if = { limit = { var:srw_attr_id ?= scope:srw_siege_id has_variable = srw_attr_days }
+        set_variable = { name = srw_assault_days value = var:srw_attr_days }
+        set_variable = { name = srw_assault_food value = var:srw_attr_food }
+        set_variable = { name = srw_assault_health value = var:srw_attr_health }
+    }
+}
+srw_assault_clear_conditions = {
+    remove_variable = srw_assault_walls
+    remove_variable = srw_assault_days
+    remove_variable = srw_assault_food
+    remove_variable = srw_assault_health
+}
+srw_assault_record_repulse = {
+    if = { limit = {
+        var:srw_mode ?= 1 var:srw_battle_won ?= 1 has_variable = srw_assault_walls
+        exists = var:srw_war exists = var:srw_besieger
+        var:srw_besieger.army_owner ?= var:srw_attacker barony_controller ?= var:srw_controller
+    }
+        srw_assault_forget_camp = yes
+        set_variable = { name = srw_retry_old_id value = var:srw_siege_id days = srw_assault_camp_lifetime }
+        set_variable = { name = srw_retry_war value = var:srw_war days = srw_assault_camp_lifetime }
+        set_variable = { name = srw_retry_army value = var:srw_besieger days = srw_assault_camp_lifetime }
+        set_variable = { name = srw_retry_attacker value = var:srw_attacker days = srw_assault_camp_lifetime }
+        set_variable = { name = srw_retry_controller value = var:srw_controller days = srw_assault_camp_lifetime }
+        set_variable = { name = srw_retry_walls value = var:srw_assault_walls days = srw_assault_camp_lifetime }
+        if = { limit = { has_variable = srw_assault_days }
+            set_variable = { name = srw_retry_days value = var:srw_assault_days days = srw_assault_camp_lifetime }
+            set_variable = { name = srw_retry_food value = var:srw_assault_food days = srw_assault_camp_lifetime }
+            set_variable = { name = srw_retry_health value = var:srw_assault_health days = srw_assault_camp_lifetime }
+        }
+    }
+}
+srw_assault_forget_camp = {
+    remove_variable = srw_retry_old_id
+    remove_variable = srw_retry_war
+    remove_variable = srw_retry_army
+    remove_variable = srw_retry_attacker
+    remove_variable = srw_retry_controller
+    remove_variable = srw_retry_walls
+    remove_variable = srw_retry_days
+    remove_variable = srw_retry_food
+    remove_variable = srw_retry_health
+}
+srw_assault_recover_camp = {
+    if = { limit = { has_variable = srw_retry_walls }
+        if = { limit = { OR = {
+            NOT = { exists = var:srw_retry_army } NOT = { exists = var:srw_retry_war }
+            NOT = { barony_controller ?= var:srw_retry_controller }
+            NOT = { var:srw_attr_war ?= var:srw_retry_war }
+            NOT = { var:srw_attr_leader ?= var:srw_retry_attacker }
+        } }
+            srw_assault_forget_camp = yes
+        }
+        else_if = { limit = {
+            NOT = { has_variable = srw_stage }
+            var:srw_retry_army = { army_owner = scope:srw_province.var:srw_retry_attacker
+                location = scope:srw_province is_army_in_siege = yes army_is_moving = no is_army_in_combat = no }
+        }
+            set_variable = { name = srw_attr_breach value = var:srw_retry_walls }
+            if = { limit = { has_variable = srw_retry_days }
+                set_variable = { name = srw_attr_days value = { value = var:srw_attr_days min = var:srw_retry_days } }
+                set_variable = { name = srw_attr_food value = { value = var:srw_attr_food min = var:srw_retry_food } }
+                set_variable = { name = srw_attr_health value = { value = var:srw_attr_health min = var:srw_retry_health } }
+            }
+            srw_assault_forget_camp = yes
+        }
+        # A different formation starting a genuinely new siege uses its own camp,
+        # even when both armies belong to the same ruler in the same war.
+        else_if = { limit = {
+            NOT = { has_variable = srw_stage } NOT = { var:srw_retry_old_id ?= var:srw_attr_id }
+            any_army_in_location = { is_army_in_siege = yes is_army_in_combat = no army_is_moving = no
+                army_owner = scope:srw_province.var:srw_retry_attacker
+                NOT = { this = scope:srw_province.var:srw_retry_army } }
+        }
+            srw_assault_forget_camp = yes
+        }
+    }
+}

@@ -1,0 +1,118 @@
+﻿# Ordinary workers exist only for watched provinces. A separate worker lets the
+# simulation revive a stalled transaction without rebuilding the map or opening it.
+window = {
+    name = srw_engagement_observer
+    size = { 1 1 }
+    layer = middle
+    alwaystransparent = yes
+    visible = "[GetPlayer.IsValid]"
+    widget = {
+        size = { 1 1 }
+        alwaystransparent = yes
+        state = {
+            name = srw_initialize_ai
+            trigger_when = "[GetScriptedGui('srw_ai_bootstrap').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            duration = 0.1
+            alpha = 1
+            on_finish = "[GetScriptedGui('srw_ai_bootstrap').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+    }
+    widget = {
+        size = { 1 1 }
+        alwaystransparent = yes
+        state = {
+            name = srw_initialize_reports
+            trigger_when = "[GetScriptedGui('srw_bootstrap_reports').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            duration = 0.05
+            alpha = 1
+            on_finish = "[GetScriptedGui('srw_bootstrap_reports').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+    }
+    vbox = {
+        size = { 1 1 }
+        alwaystransparent = yes
+        datamodel = "[GetPlayer.MakeScope.GetList('srw_observed_provinces')]"
+        item = {
+            widget = {
+                name = srw_list_worker
+                size = { 1 1 }
+                alwaystransparent = yes
+                datacontext = "[Scope.Province]"
+                using = SRWNativeObservationLoop
+                state = {
+                    name = srw_start_list_worker
+                    trigger_on_create = yes
+                    duration = 0.05
+                    alpha = 1
+                    next = srw_check_due
+                }
+            }
+        }
+    }
+    widget = {
+        name = srw_recovery_worker
+        size = { 1 1 }
+        alwaystransparent = yes
+        datacontext = "[GetPlayer.MakeScope.Var('srw_ui_recovery_fort').GetProvince]"
+        using = SRWNativeObservationLoop
+        state = {
+            name = srw_start_recovery_worker
+            trigger_when = "[GetPlayer.MakeScope.Var('srw_ui_recovery_fort').IsSet]"
+            duration = 0
+            alpha = 1
+            next = srw_check_due
+        }
+    }
+}
+
+# The simulation can advance several dates between rendered frames. Repeat the
+# current check while active; never depend on observing the end of a game day.
+template SRWNativeObservationLoop
+{
+    state = {
+        name = srw_watch_wait
+        duration = 0.05
+        alpha = 1
+        on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Province.IsValid, 'srw_set_pace', 'srw_idle'))]"
+    }
+    state = {
+        name = srw_set_pace
+        duration = 0
+        alpha = 1
+        on_start = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Province.MakeScope.Var('srw_ui_requester').IsSet, EqualTo_CFixedPoint(Province.MakeScope.Var('srw_stage').GetValueWithDefault('(CFixedPoint)0'),'(CFixedPoint)1')), 'srw_check_due', 'srw_watch_normal'))]"
+    }
+    state = { name = srw_watch_normal duration = 0.15 alpha = 1 next = srw_check_due }
+    state = { name = srw_idle duration = 0 alpha = 1 }
+    state = {
+        name = srw_check_due
+        duration = 0
+        alpha = 1
+        on_start = "[PdxGuiWidget.TriggerAnimation(Select_CString(GetScriptedGui('srw_measurement_due').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province', Province.MakeScope).AddScope('srw_current', MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum', MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetMaxGarrisonSize))).End), 'srw_measure', 'srw_watch_wait'))]"
+    }
+    state = {
+        name = srw_measure
+        duration = 0
+        alpha = 1
+        on_start = "[PdxGuiWidget.TriggerAnimation(Select_CString(Province.HasSiege, 'srw_check_realm', 'srw_read_holding'))]"
+    }
+    state = {
+        name = srw_check_realm
+        duration = 0
+        alpha = 1
+        on_start = "[PdxGuiWidget.TriggerAnimation(Select_CString(Province.GetSiege.HasSiegingRealm, 'srw_read_siege', 'srw_read_holding'))]"
+    }
+    state = {
+        name = srw_read_siege
+        duration = 0
+        alpha = 1
+        on_start = "[GetScriptedGui('srw_observe_native').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province', Province.MakeScope).AddScope('srw_current', MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum', MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetMaxGarrisonSize))).AddScope('srw_siege_id', MakeScopeFlag(UIntToString(Province.GetSiege.GetID))).AddScope('srw_siege_valid', MakeScopeBool('(bool)yes')).AddScope('srw_siege_blocked', MakeScopeBool(Province.GetSiege.IsBlocked)).AddScope('srw_blocked_by_garrison', MakeScopeBool(Province.GetSiege.IsBlockedByGarrison)).AddScope('srw_attackers', MakeScopeValue(IntToFixedPoint(Province.GetSiege.GetAttackerMen))).AddScope('srw_defenders', MakeScopeValue(IntToFixedPoint(Province.GetSiege.GetDefenderMen))).AddScope('srw_siege_progress', MakeScopeValue(SrwManpowerPressure(Province.GetSiege))).AddScope('srw_native_cost', MakeScopeValue(IntToFixedPoint(Province.GetSiege.CalculateAssaultCasualties))).AddScope('srw_native_assault_enabled', MakeScopeBool(Province.GetSiege.EnableAssaultButton)).AddScope('srw_small_rate', MakeScopeValue(GetDefineAtIndex('NSiege','BREACH_ASSAULT_TICK_PERCENTAGE_CASULATIES','(int32)0'))).AddScope('srw_large_rate', MakeScopeValue(GetDefineAtIndex('NSiege','BREACH_ASSAULT_TICK_PERCENTAGE_CASULATIES','(int32)1'))).AddScope('srw_sieging_ruler', Province.GetSiege.GetSiegingRealmCharacter.MakeScope).End)]"
+        next = srw_watch_wait
+    }
+    state = {
+        name = srw_read_holding
+        duration = 0
+        alpha = 1
+        on_start = "[GetScriptedGui('srw_observe_native').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province', Province.MakeScope).AddScope('srw_current', MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum', MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetMaxGarrisonSize))).AddScope('srw_siege_id', MakeScopeFlag('srw_no_siege')).AddScope('srw_siege_valid', MakeScopeBool('(bool)no')).AddScope('srw_siege_blocked', MakeScopeBool('(bool)no')).AddScope('srw_blocked_by_garrison', MakeScopeBool('(bool)no')).AddScope('srw_attackers', MakeScopeValue('(CFixedPoint)0')).AddScope('srw_defenders', MakeScopeValue('(CFixedPoint)0')).AddScope('srw_siege_progress', MakeScopeValue('(CFixedPoint)0')).AddScope('srw_native_cost', MakeScopeValue('(CFixedPoint)0')).AddScope('srw_native_assault_enabled', MakeScopeBool('(bool)no')).AddScope('srw_small_rate', MakeScopeValue('(CFixedPoint)0')).AddScope('srw_large_rate', MakeScopeValue('(CFixedPoint)0')).AddScope('srw_sieging_ruler', GetPlayer.MakeScope).End)]"
+        next = srw_watch_wait
+    }
+}

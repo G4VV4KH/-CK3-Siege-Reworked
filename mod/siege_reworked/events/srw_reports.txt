@@ -1,0 +1,57 @@
+﻿namespace = srw_reports
+
+srw_reports.1 = {
+	type = character_event
+	title = srw_reports.1.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { srw_report_assault_authorized = yes } desc = srw_reports.balance }
+			desc = srw_reports.ended
+		}
+	}
+	theme = war
+	option = {
+		name = srw_reports.1.assault
+		trigger = { srw_report_assault_authorized = yes custom_tooltip = { text = srw_report_reserve_tooltip srw_report_can_field_defenders = yes } }
+		show_as_unavailable = { srw_report_assault_authorized = yes }
+		custom_tooltip = srw_reports.1.target
+		hidden_effect = {
+			scope:srw_report_site ?= { save_scope_as = srw_province }
+			srw_request = { MODE = 1 }
+		}
+	}
+	option = { name = srw_reports.dismiss }
+}
+
+srw_reports.2 = {
+	type = character_event
+	title = srw_reports.2.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { srw_report_sortie_authorized = yes } desc = srw_reports.balance }
+			desc = srw_reports.ended
+		}
+	}
+	theme = war
+	option = {
+		name = srw_reports.2.sortie
+		trigger = { srw_report_sortie_authorized = yes custom_tooltip = { text = srw_report_reserve_tooltip srw_report_can_field_defenders = yes } }
+		show_as_unavailable = { srw_report_sortie_authorized = yes }
+		custom_tooltip = srw_reports.2.target
+		hidden_effect = {
+			scope:srw_report_site ?= { save_scope_as = srw_province }
+			srw_request = { MODE = 2 }
+		}
+	}
+	option = { name = srw_reports.dismiss }
+}
+
+srw_reports.100 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_ai = no has_variable = srw_reports_enabled var:srw_reports_generation ?= scope:srw_subscription }
+	immediate = {
+		srw_scan_reports = yes
+		trigger_event = { id = srw_reports.100 days = 1 }
+	}
+}

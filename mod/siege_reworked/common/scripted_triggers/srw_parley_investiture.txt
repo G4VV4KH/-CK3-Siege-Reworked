@@ -1,0 +1,98 @@
+﻿# Province scope. Scope names are supplied by the surrender conversation.
+srw_investiture_parties_eligible = {
+	exists = scope:srw_terms_judge
+	exists = scope:srw_terms_captain
+	is_county_capital = yes
+	county = {
+		is_leased_out = no
+		has_clerical_region = no
+		is_nomad_title = no
+		NOT = { has_variable = ceremonial_title }
+	}
+	scope:srw_terms_judge ?= {
+		is_alive = yes
+		is_landed = yes
+		is_imprisoned = no
+		highest_held_title_tier >= tier_duchy
+		trigger_if = {
+			limit = { government_has_flag = government_is_nomadic is_independent_ruler = yes }
+			vassal_limit_available > 0
+		}
+	}
+	scope:srw_terms_captain ?= {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = no
+			AND = {
+				srw_single_local_castle_baron = yes
+				scope:srw_terms_judge.rite = { rite_has_dominant_ruling_gender = scope:srw_terms_captain }
+			}
+			AND = {
+				this = scope:srw_promise_site.county.holder
+				highest_held_title_tier = tier_county
+				NOT = {
+					any_held_title = {
+						NOR = { this = scope:srw_promise_site.county this = scope:srw_promise_site.barony }
+					}
+				}
+				# Native gender checks normally exempt landed recipients. The
+				# captain must also qualify after temporarily giving up the county.
+				scope:srw_terms_judge.rite = { rite_has_dominant_ruling_gender = scope:srw_terms_captain }
+			}
+		}
+		is_imprisoned = no
+		is_hostage = no
+		is_travelling = no
+		is_incapable = no
+		is_theocratic_lessee = no
+		NAND = { is_acclaimed = yes OR = { scope:srw_terms_judge = { is_ai = yes } liege ?= { is_ai = no this != scope:srw_terms_judge } } }
+		NOR = { has_trait = devoted has_trait = gallivanter has_council_position = councillor_court_chaplain }
+		can_be_granted_titles_by = { RULER = scope:srw_terms_judge }
+		bp2_valid_for_standard_interactions_trigger = yes
+		tgp_japan_grant_titles_restriction_trigger = { GRANTER = scope:srw_terms_judge GRANTEE = scope:srw_terms_captain }
+		trigger_if = {
+			limit = { this = scope:srw_terms_judge.player_heir scope:srw_terms_judge = { has_partition_succession_realm_law_trigger = yes } }
+			scope:srw_promise_site.county.current_heir ?= this
+		}
+	}
+}
+
+# A local castellan can bring his own castle into the agreement. His one
+# existing title must belong to this county and the same surrendering lord.
+srw_single_local_castle_baron = {
+	highest_held_title_tier = tier_barony
+	any_held_title = { count = 1 }
+	liege ?= scope:srw_promise_site.county.holder
+	primary_title = {
+		this != scope:srw_promise_site.barony
+		is_leased_out = no
+		title_province = { county = scope:srw_promise_site.county has_holding_type = castle_holding }
+	}
+}
+
+srw_can_promise_castle = {
+	srw_title_terms_allowed = yes
+	save_temporary_scope_as = srw_promise_site
+	srw_investiture_parties_eligible = yes
+	exists = var:srw_war
+	var:srw_war ?= {
+		OR = {
+			AND = {
+				any_war_attacker = { this = scope:srw_terms_judge }
+				any_war_defender = {
+					scope:srw_promise_site.county.holder = { target_is_same_character_or_above = prev }
+				}
+			}
+			AND = {
+				any_war_defender = { this = scope:srw_terms_judge }
+				any_war_attacker = {
+					scope:srw_promise_site.county.holder = { target_is_same_character_or_above = prev }
+				}
+			}
+		}
+	}
+	barony.holder = county.holder
+	county.holder = { NOT = { target_is_same_character_or_above = scope:srw_terms_judge } }
+	scope:srw_terms_captain = { is_in_army = no }
+}

@@ -1,0 +1,28 @@
+﻿# The natural holding capacity remains the comparison point while its native
+# ceiling is temporarily reduced by casualties or by mustering the garrison.
+srw_map_capacity = {
+	value = scope:srw_maximum
+	if = { limit = { has_variable = srw_loss_natural } min = var:srw_loss_natural }
+	if = { limit = { has_variable = srw_natural } min = var:srw_natural }
+}
+srw_map_headcount = {
+	value = srw_order_garrison
+	if = { limit = { var:srw_siege_id ?= scope:srw_siege_id }
+		if = { limit = { var:srw_stage ?= 1 has_variable = srw_original } value = var:srw_original }
+		else_if = { limit = { var:srw_stage ?= 2 exists = var:srw_regiment has_variable = srw_reserve }
+			value = var:srw_regiment.maa_current_troops_count
+			add = var:srw_reserve
+		}
+		else_if = { limit = { var:srw_stage ?= 3 has_variable = srw_target } value = var:srw_target }
+		else_if = { limit = { var:srw_stage ?= 4 } value = srw_garrison_floor }
+	}
+}
+
+srw_display_artillery = {
+    value = 0
+    if = { limit = { has_variable = srw_attr_rate } value = var:srw_attr_rate }
+}
+
+# The map icon can outlive its siege object on the frame of occupation.
+srw_map_empty = 0
+srw_map_intact_walls = 1

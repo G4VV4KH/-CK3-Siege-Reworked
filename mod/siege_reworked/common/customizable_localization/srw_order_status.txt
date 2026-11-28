@@ -1,0 +1,19 @@
+﻿srw_order_stage_text = {
+    type = province
+    text = { trigger = { has_variable = srw_parley } localization_key = srw_parley_status }
+    text = { trigger = { has_variable = srw_stage var:srw_stage = 1 } localization_key = srw_order_muster }
+    text = { trigger = { var:srw_stage ?= 2 NOT = { exists = var:srw_battle } NOT = { has_variable = srw_battle_won } } localization_key = srw_order_deployed }
+    text = { trigger = { var:srw_stage ?= 2 var:srw_battle_won ?= 0 var:srw_mode ?= 1 } localization_key = srw_order_capture }
+    text = { trigger = { has_variable = srw_stage var:srw_stage = 2 } localization_key = srw_order_battle }
+    text = { trigger = { has_variable = srw_stage var:srw_stage = 3 } localization_key = srw_order_return }
+    text = { trigger = { has_variable = srw_stage var:srw_stage = 4 } localization_key = srw_order_capture }
+    text = { localization_key = srw_order_status }
+}
+
+srw_order_stage_tooltip = {
+    type = province
+    text = { trigger = { var:srw_stage ?= 1 } localization_key = srw_order_muster_tooltip }
+    text = { trigger = { var:srw_stage ?= 2 NOT = { exists = var:srw_battle } NOT = { has_variable = srw_battle_won } } localization_key = srw_order_deployed_tooltip }
+    text = { trigger = { OR = { var:srw_stage ?= 4 AND = { var:srw_stage ?= 2 var:srw_battle_won ?= 0 var:srw_mode ?= 1 } } } localization_key = srw_order_capture_tooltip }
+    text = { localization_key = srw_order_status_tooltip }
+}

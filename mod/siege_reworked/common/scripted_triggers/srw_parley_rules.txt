@@ -1,0 +1,28 @@
+﻿# Older campaigns can have no recorded option. Only explicit opt-in grants consent.
+srw_parley_allowed = { has_game_rule = srw_parley_on }
+
+srw_title_terms_allowed = {
+	srw_parley_allowed = yes
+	has_game_rule = srw_title_terms_on
+}
+
+srw_title_was_offered = {
+	OR = { has_variable = srw_title_offer var:srw_parley ?= 5 var:srw_terms_verdict ?= 2 var:srw_terms_verdict ?= 4 }
+}
+
+srw_terms_captain_at_fort = {
+	exists = var:srw_terms_captain
+	var:srw_terms_captain ?= { is_alive = yes is_imprisoned = no is_in_army = no location ?= scope:srw_site }
+}
+
+srw_terms_waiting_for_occupation = {
+	has_variable = srw_terms_delivery
+	has_variable = srw_capitulating
+	var:srw_stage ?= 4
+	has_variable = srw_token
+	NOT = { has_variable = srw_receipt_expired }
+	exists = var:srw_attacker
+	barony_controller ?= var:srw_attacker
+	NOT = { barony_controller ?= var:srw_controller }
+	OR = { has_variable = srw_capture_delivered exists = var:srw_relief_regiment }
+}

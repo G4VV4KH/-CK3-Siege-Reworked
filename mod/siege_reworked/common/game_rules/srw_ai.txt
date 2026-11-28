@@ -1,0 +1,23 @@
+﻿srw_ai_siege_frequency = {
+    categories = { ai }
+    default = srw_ai_siege_normal
+
+    srw_ai_siege_normal = {}
+    srw_ai_siege_rare = {}
+    srw_ai_siege_frequent = {}
+    srw_ai_siege_off = {}
+}
+
+srw_parley = {
+    categories = { tweaks }
+    default = srw_parley_off
+    srw_parley_off = {}
+    srw_parley_on = {}
+}
+
+srw_title_terms = {
+    categories = { tweaks titles }
+    default = srw_title_terms_off
+    srw_title_terms_off = {}
+    srw_title_terms_on = {}
+}

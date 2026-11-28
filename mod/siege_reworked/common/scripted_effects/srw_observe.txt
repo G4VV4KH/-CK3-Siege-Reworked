@@ -1,0 +1,192 @@
+﻿# Exact numeric observations are delivered by the watched province's GUI callback.
+# The GUI dispatch checks the calendar date before it calls this effect.
+srw_observe_engagement = {
+	save_scope_as = srw_site
+	if = {
+		limit = {
+			has_variable = srw_stage
+			exists = var:srw_driver
+			var:srw_driver = scope:srw_driver
+			scope:srw_maximum >= 0
+			scope:srw_current >= 0
+		}
+		set_variable = { name = srw_missing_eyes value = 0 }
+		change_variable = { name = srw_entered_age add = 1 }
+		if = {
+			# Once the controller changes, surviving field troops cannot return to
+			# their old owner's castle. Let CK3 handle the new occupation.
+			limit = { OR = { NOT = { exists = var:srw_controller } NOT = { exists = barony_controller } } }
+			srw_finish_engagement = yes
+		}
+		else_if = {
+			limit = { NOT = { barony_controller = var:srw_controller } }
+			srw_finish_engagement = yes
+		}
+		else_if = {
+			limit = { has_variable = srw_parley }
+			if = { limit = { OR = { NOT = { srw_same_siege = yes } scope:srw_siege_blocked = yes } } srw_finish_engagement = yes }
+			else_if = { limit = { srw_parley_allowed = no }
+				srw_clear_terms = yes
+				srw_muster_after_terms = yes
+			}
+			else_if = { limit = { var:srw_parley = 5 srw_title_terms_allowed = no }
+				set_variable = { name = srw_title_offer value = yes }
+				srw_decide_terms = { VERDICT = 1 }
+			}
+			else_if = { limit = { var:srw_parley = 4 } srw_deliver_terms = yes }
+			else_if = { limit = { var:srw_parley = 3 } srw_muster_after_terms = yes }
+			else_if = { limit = { var:srw_entered_age >= 30 }
+				if = { limit = { var:srw_parley = 1 } srw_muster_after_terms = yes }
+				else_if = { limit = { var:srw_parley = 5 }
+					set_variable = { name = srw_title_offer value = yes }
+					srw_send_title_answer = { MESSAGE = srw_parley.unanswered }
+					srw_decide_terms = { VERDICT = 1 }
+				}
+				else = { srw_decide_terms = { VERDICT = 1 } }
+			}
+		}
+		else_if = {
+			limit = { var:srw_stage = 1 }
+			if = {
+				limit = {
+					OR = {
+						NOT = { srw_same_siege = yes }
+						var:srw_entered_age > 50
+						var:srw_besieger = { is_army_in_combat = yes }
+						AND = {
+							scope:srw_siege_blocked = yes
+							NOT = { AND = { var:srw_mode = 2 scope:srw_blocked_by_garrison = yes } }
+						}
+					}
+				}
+				srw_muster_interrupted = yes
+				if = {
+					limit = { scope:srw_current >= var:srw_original }
+					srw_finish_engagement = yes
+				}
+				else = { set_variable = { name = srw_target value = var:srw_original } srw_start_return = yes }
+			}
+			else_if = {
+				limit = {
+					# A measured maximum below the original troop count proves
+					# that the native holding has already discharged soldiers.
+					# Custom rules can leave a higher minimum than vanilla.
+					srw_muster_clamp_observed = yes
+				}
+				srw_deploy_guards = yes
+			}
+			else = { set_variable = { name = srw_last_muster_max value = scope:srw_maximum } }
+		}
+		else_if = {
+			limit = { var:srw_stage = 2 }
+			srw_bind_battle = yes
+			if = {
+				limit = { has_variable = srw_battle_won }
+				srw_end_battle = yes
+			}
+			else_if = {
+				limit = {
+					var:srw_entered_age >= 2
+					OR = {
+						NOT = { exists = var:srw_guard_army }
+						var:srw_guard_army = { is_army_in_combat = no }
+					}
+				}
+				srw_end_battle = yes
+			}
+		}
+		else_if = { limit = { var:srw_stage = 3 } srw_observe_return = yes }
+		else_if = {
+			limit = { var:srw_stage = 4 }
+			if = {
+				# CK3 can remove the one-man surrender party on its first native
+				# tick at the fort. Retry once while the winning army conducts the
+				# original siege. A surviving party is never copied.
+				limit = {
+					has_variable = srw_capture_delivered
+					NOT = { has_variable = srw_capture_retried }
+					NOT = { exists = var:srw_relief_regiment }
+					var:srw_entered_age < 7
+					OR = { has_variable = srw_capitulating AND = { var:srw_mode ?= 1 var:srw_battle_won ?= 0 } }
+					scope:srw_siege_blocked = no
+					srw_same_siege = yes
+					NOT = {
+						any_army_in_location = {
+							OR = { is_army_in_combat = yes army_owner = { is_at_war_with = scope:srw_site.var:srw_attacker } }
+						}
+					}
+				}
+				srw_remove_capture_party = yes
+				set_variable = { name = srw_capture_retried value = yes }
+				srw_start_capture = yes
+			}
+			else_if = {
+				limit = {
+					OR = {
+						var:srw_entered_age >= 7
+                        AND = { has_variable = srw_capitulating OR = {
+                            scope:srw_siege_blocked = yes NOT = { srw_same_siege = yes }
+                            NOT = { srw_surrender_force_present = yes }
+                        } }
+						NOT = { srw_same_war_and_controller = yes }
+						NOT = { srw_original_army_at_fort = yes }
+						NOT = { exists = var:srw_relief_regiment }
+						NOT = { any_army_in_location = { any_army_maa_regiment = { this = scope:srw_site.var:srw_relief_regiment } } }
+						var:srw_besieger = { army_is_moving = yes }
+					}
+				}
+				srw_start_return = yes
+			}
+		}
+	}
+}
+
+# Province scope. The simulation knows the participants and which army still
+# besieges this fort. Only a fresh native holding observation may authorise
+# deployment or a refill, since building_max_garrison is a different quantity.
+srw_recover_unobserved_engagement = {
+	if = {
+		limit = { OR = { NOT = { exists = var:srw_controller } NOT = { barony_controller = var:srw_controller } } }
+		srw_finish_engagement = yes
+	}
+	else_if = {
+		limit = { has_variable = srw_parley }
+		if = { limit = { OR = { NOT = { srw_surrender_force_present = yes } var:srw_missing_eyes >= 12 } } srw_finish_engagement = yes }
+	}
+	else_if = {
+		limit = {
+			var:srw_stage = 1
+			OR = {
+				var:srw_missing_eyes >= 12
+				NOT = { srw_same_war_and_controller = yes }
+				NOT = { srw_original_army_at_fort = yes }
+				var:srw_besieger ?= { OR = { is_army_in_siege = no is_army_in_combat = yes army_is_moving = yes } }
+			}
+		}
+		srw_muster_interrupted = yes
+		set_variable = { name = srw_target value = var:srw_original }
+		srw_start_return = yes
+	}
+	else_if = {
+		limit = {
+			var:srw_stage = 2
+			OR = {
+				has_variable = srw_battle_won
+				NOT = { exists = var:srw_guard_army }
+				var:srw_guard_army ?= { is_army_in_combat = no }
+			}
+		}
+		srw_end_battle = yes
+	}
+	else_if = { limit = { var:srw_stage = 4 } srw_start_return = yes }
+	if = {
+		limit = {
+			has_variable = srw_stage var:srw_stage = 3 var:srw_missing_eyes >= 12
+			NOT = { has_variable = srw_return_suspended }
+		}
+		# Release native recovery without forgetting the owed headcount. In
+		# particular, a castle cut to 25 still has its original muster to return.
+		srw_clear_return_modifiers = yes
+		set_variable = { name = srw_return_suspended value = yes }
+	}
+}

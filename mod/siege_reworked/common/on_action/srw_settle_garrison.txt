@@ -1,0 +1,11 @@
+﻿srw_settlement_expiry = {
+	trigger = { has_variable = srw_settle_target NOT = { has_variable = srw_settle_live } }
+	effect = {
+		srw_attrition_forget_settlement = yes
+		if = { limit = { NOT = { has_variable = srw_stage } NOT = { has_variable = srw_attr_id } }
+			srw_attrition_clear_physical = yes
+			remove_variable = srw_loss_debt
+			remove_variable = srw_loss_before
+		}
+	}
+}

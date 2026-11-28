@@ -1,0 +1,46 @@
+﻿on_game_start_after_lobby = { on_actions = { srw_reports_start_game } }
+srw_reports_start_game = {
+	effect = { every_player = { srw_initialize_reports = yes } }
+}
+
+on_army_enter_province = { on_actions = { srw_reports_army_entered } }
+srw_reports_army_entered = {
+	trigger = {
+		exists = scope:army
+		scope:army = { is_army_in_siege = yes }
+		any_player = { has_variable = srw_reports_enabled }
+	}
+	effect = {
+		every_player = {
+			limit = { has_variable = srw_reports_enabled }
+			save_scope_as = srw_subscriber
+			scope:army = { srw_notice_army = yes }
+		}
+	}
+}
+
+on_siege_completion = { on_actions = { srw_reports_fort_taken } }
+on_liberation_siege_completion = { on_actions = { srw_reports_fort_taken } }
+srw_reports_fort_taken = {
+	trigger = { exists = scope:barony any_player = { has_variable = srw_reports_enabled } }
+	effect = {
+		every_player = {
+			limit = { is_target_in_variable_list = { name = srw_reported_forts target = scope:barony.title_province } }
+			remove_list_variable = { name = srw_reported_forts target = scope:barony.title_province }
+		}
+	}
+}
+
+
+on_player_character_change = { on_actions = { srw_reports_follow_player } }
+srw_reports_follow_player = {
+	trigger = { exists = scope:previous_player_character }
+	effect = {
+		if = {
+			limit = { scope:previous_player_character = { srw_reports_switched_off = yes } }
+			srw_disable_reports = yes
+		}
+		else = { srw_enable_reports = yes }
+		scope:previous_player_character = { srw_stop_report_watch = yes }
+	}
+}

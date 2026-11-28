@@ -1,0 +1,10 @@
+﻿l_russian:
+ rule_srw_ai_siege_frequency: "Siege Reworked — штурмы и вылазки ИИ"
+ setting_srw_ai_siege_normal: "Обычная частота"
+ setting_srw_ai_siege_normal_desc: "Правители под управлением ИИ оценивают осады каждые 21 день. Они идут на штурм при большом численном перевесе и совершают вылазку, когда осаждающих мало."
+ setting_srw_ai_siege_rare: "Редко"
+ setting_srw_ai_siege_rare_desc: "Правители под управлением ИИ оценивают осады каждые 60 дней. Требования к соотношению сил остаются прежними."
+ setting_srw_ai_siege_frequent: "Часто"
+ setting_srw_ai_siege_frequent_desc: "Правители под управлением ИИ оценивают осады каждые 7 дней. Требования к соотношению сил остаются прежними."
+ setting_srw_ai_siege_off: "Отключено"
+ setting_srw_ai_siege_off_desc: "Только игроки могут отдавать приказы о штурмах и вылазках гарнизонов по правилам Siege Reworked."

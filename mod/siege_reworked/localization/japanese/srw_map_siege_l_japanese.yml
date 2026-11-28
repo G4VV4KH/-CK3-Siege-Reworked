@@ -1,0 +1,11 @@
+﻿l_japanese:
+ srw_map_intact: "城壁は健在"
+ srw_map_small: "小規模な破損"
+ srw_map_large: "大規模な破損"
+ srw_map_siege_tip: "#T [Siege.GetName]#!\n守備隊：#bold [SrwMapHeadcount(Siege)|0] / [SrwMapCapacity(Siege)|0]#!\n[SelectLocalization(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]\n降伏する兵数：[Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')|0]人"
+ srw_retained_breach_tip: "#T [SelectLocalization(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]#!\n前回の強襲で開いた突破口が城壁に残っている。"
+ srw_native_breach_tip: "[SiegeWindow.GetBreachStateTooltip]"
+ srw_window_garrison_count: "守備隊　[SrwMapHeadcount(SiegeWindow.GetSiege)|0] / [SrwMapCapacity(SiegeWindow.GetSiege)|0]"
+ srw_blockade_fire: "砲撃による一日あたりの損失"
+ srw_blockade_daily: "[SiegeWindow.GetSiege.GetProvince.MakeScope.ScriptValue('srw_display_artillery')|2]"
+ srw_blockade_tip: "封鎖が続くあいだ、配備した攻城兵器は毎日守備隊に損害を与える。飢えや病も守備隊を弱らせる。"

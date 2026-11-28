@@ -1,0 +1,150 @@
+﻿srw_garrison_guard = {
+	type = heavy_infantry
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 17
+	toughness = 19
+	pursuit = 0
+	screen = 0
+	stack = 100
+	fights_in_main_phase = yes
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = heavy_infantry }
+}
+
+srw_tribal_guard = {
+	type = skirmishers
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 16
+	toughness = 21
+	pursuit = 8
+	screen = 12
+	stack = 100
+	fights_in_main_phase = yes
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = skirmishers }
+}
+
+srw_camp_riders = {
+	type = light_cavalry
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 22
+	toughness = 16
+	pursuit = 24
+	screen = 20
+	stack = 100
+	fights_in_main_phase = yes
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = light_cavalry }
+}
+
+srw_wall_guard_1 = {
+	type = heavy_infantry
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 19
+	toughness = 24
+	pursuit = 0
+	screen = 0
+	counters = { light_cavalry = 0.25 heavy_cavalry = 0.25 archer_cavalry = 0.25 camel_cavalry = 0.25 elephant_cavalry = 0.25 }
+	stack = 100
+	fights_in_main_phase = yes
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = heavy_infantry }
+}
+
+srw_wall_guard_2 = {
+	type = heavy_infantry
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 25
+	toughness = 33
+	pursuit = 2
+	screen = 0
+	counters = { light_cavalry = 0.5 heavy_cavalry = 0.5 archer_cavalry = 0.5 camel_cavalry = 0.5 elephant_cavalry = 0.5 }
+	stack = 100
+	fights_in_main_phase = yes
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = heavy_infantry }
+}
+
+srw_wall_guard_3 = {
+	type = heavy_infantry
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 33
+	toughness = 43
+	pursuit = 4
+	screen = 0
+	counters = { light_cavalry = 0.75 heavy_cavalry = 0.75 archer_cavalry = 0.75 camel_cavalry = 0.75 elephant_cavalry = 0.75 }
+	stack = 100
+	fights_in_main_phase = yes
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = heavy_infantry }
+}
+
+srw_wall_guard_4 = {
+	type = heavy_infantry
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 42
+	toughness = 55
+	pursuit = 8
+	screen = 0
+	counters = { light_cavalry = 1 heavy_cavalry = 1 archer_cavalry = 1 camel_cavalry = 1 elephant_cavalry = 1 }
+	stack = 100
+	fights_in_main_phase = yes
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = heavy_infantry }
+}
+
+srw_wall_guard_5 = {
+	type = heavy_infantry
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 54
+	toughness = 69
+	pursuit = 12
+	screen = 0
+	counters = { light_cavalry = 1.25 heavy_cavalry = 1.25 archer_cavalry = 1.25 camel_cavalry = 1.25 elephant_cavalry = 1.25 }
+	stack = 100
+	fights_in_main_phase = yes
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = heavy_infantry }
+}
+
+srw_surrender_party = {
+	type = siege_weapon
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 0
+	toughness = 1
+	pursuit = 0
+	screen = 0
+	stack = 1
+	fights_in_main_phase = no
+	siege_tier = 5
+	siege_value = 1000000
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = onager }
+}

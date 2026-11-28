@@ -1,0 +1,71 @@
+﻿# Province scope, called from a real, unblocked native siege reading. No guard
+# regiment or muster modifier is created. CK3 completes occupation in the war.
+srw_try_capitulation = {
+    save_scope_as = srw_site
+    if = {
+        limit = {
+            NOT = { has_variable = srw_stage } NOT = { var:srw_cap_attempt ?= current_date }
+            var:srw_attr_id ?= scope:srw_siege_id scope:srw_siege_blocked = no
+            scope:srw_current >= 0 scope:srw_maximum >= scope:srw_current scope:srw_maximum > 0
+            var:srw_attr_owner ?= barony_controller exists = var:srw_attr_defender exists = var:srw_attr_war
+            var:srw_attr_leader ?= scope:srw_sieging_ruler exists = var:srw_attr_reader
+            srw_order_garrison <= srw_garrison_floor
+        }
+        # Resolve using the current siege realm and the original war. Other
+        # stationary allied stacks cannot stand in for a leader who has left.
+        var:srw_attr_war = { save_scope_as = srw_report_war }
+        save_scope_value_as = { name = srw_require_stationary value = yes }
+        clear_saved_scope = srw_report_besieger
+        ordered_army_in_location = {
+            limit = { army_owner = scope:srw_sieging_ruler is_army_in_siege = yes
+                is_army_in_combat = no army_is_moving = no army_size > 0
+                NOT = { any_army_maa_regiment = { is_maa_type = srw_surrender_party } }
+            }
+            order_by = army_size position = 0 check_range_bounds = no
+            save_scope_as = srw_report_besieger
+        }
+        scope:srw_sieging_ruler = { srw_resolve_siege = { MODE = 1 } }
+        if = {
+            limit = {
+                exists = scope:srw_report_besieger scope:srw_report_besieger ?= scope:srw_besieger
+                scope:srw_besieger.army_owner ?= scope:srw_sieging_ruler
+                scope:srw_war ?= var:srw_attr_war scope:srw_defender ?= var:srw_attr_defender
+                NOT = { srw_cap_has_competing_army = { WAR = scope:srw_war LEADER = scope:srw_sieging_ruler DEFENDER = scope:srw_defender } }
+            }
+            set_variable = { name = srw_cap_attempt value = current_date }
+            set_variable = { name = srw_capitulating value = yes }
+            set_variable = { name = srw_stage value = 4 }
+            set_variable = { name = srw_entered_age value = 0 }
+            set_variable = { name = srw_besieger value = scope:srw_besieger }
+            set_variable = { name = srw_attacker value = scope:srw_sieging_ruler }
+            set_variable = { name = srw_defender value = scope:srw_defender }
+            set_variable = { name = srw_controller value = barony_controller }
+            set_variable = { name = srw_war value = scope:srw_war }
+            set_variable = { name = srw_siege_id value = scope:srw_siege_id }
+            var:srw_attr_reader = { save_scope_as = srw_driver }
+            set_variable = { name = srw_driver value = scope:srw_driver }
+            srw_rearm_observer = yes
+            if = { limit = { NOT = { has_global_variable = srw_sequence } }
+                set_global_variable = { name = srw_sequence value = 0 }
+            }
+            change_global_variable = { name = srw_sequence add = 1 }
+            set_variable = { name = srw_token value = global_var:srw_sequence }
+            save_scope_value_as = { name = srw_expected_token value = var:srw_token }
+            trigger_event = { on_action = srw_watchdog days = 7 }
+            srw_start_capture = yes
+            if = { limit = { has_variable = srw_capitulating NOT = { exists = var:srw_relief_regiment } }
+                srw_finish_engagement = yes
+            }
+        }
+    }
+}
+# The native occupation callback can run before CK3 replaces the controller.
+# This is a confirmed capture, so no unposted loss belongs to a lifted siege.
+srw_cap_native_occupation = {
+    if = { limit = { has_variable = srw_terms_delivery } srw_complete_terms = yes }
+    srw_finish_engagement = yes
+    if = { limit = { has_variable = srw_settle_target } srw_attrition_forget_settlement = yes }
+    srw_attr_reset = yes
+    srw_attr_drop_reader = yes
+    remove_variable = srw_attr_seen
+}

@@ -1,0 +1,18 @@
+﻿# Recent losses can accrue between physical holding updates. The day scheduler
+# prices percentage events from the remaining garrison, including those losses.
+srw_attrition_effective_current = {
+	value = var:srw_attr_current
+	subtract = { value = var:srw_loss_debt floor = yes }
+	min = srw_garrison_floor
+}
+# The siege command can arrive before the passive GUI reader on the same date.
+srw_order_garrison = {
+	value = scope:srw_current
+	if = { limit = { has_variable = srw_settle_target barony_controller ?= var:srw_settle_controller }
+		max = var:srw_settle_target
+	}
+	if = {
+		limit = { has_variable = srw_loss_debt var:srw_loss_debt >= 1 var:srw_attr_id ?= scope:srw_siege_id has_variable = srw_attr_current }
+		max = srw_attrition_effective_current
+	}
+}

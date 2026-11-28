@@ -1,0 +1,126 @@
+﻿srw_enable_reports = {
+	if = {
+		limit = { is_ai = no }
+		set_variable = { name = srw_reports_initialized value = yes }
+		remove_variable = srw_reports_opt_out
+		if = {
+			limit = { NOT = { has_variable = srw_reports_enabled } }
+			if = {
+				limit = { has_variable = srw_reports_generation }
+				change_variable = { name = srw_reports_generation add = 1 }
+				save_scope_value_as = { name = srw_subscription value = var:srw_reports_generation }
+			}
+			else = {
+				set_variable = { name = srw_reports_generation value = 1 }
+				save_scope_value_as = { name = srw_subscription value = 1 }
+			}
+			set_variable = { name = srw_reports_enabled value = yes }
+			srw_scan_reports = yes
+			trigger_event = { id = srw_reports.100 days = 1 }
+		}
+	}
+}
+
+srw_stop_report_watch = {
+	remove_variable = srw_reports_enabled
+	clear_variable_list = srw_reported_forts
+	clear_variable_list = srw_camps_to_check
+}
+
+srw_disable_reports = {
+	set_variable = { name = srw_reports_initialized value = yes }
+	set_variable = { name = srw_reports_opt_out value = yes }
+	srw_stop_report_watch = yes
+}
+
+# New and existing players default to ON. Preserve an explicit OFF in old saves.
+srw_initialize_reports = {
+	if = {
+		limit = { is_ai = no NOT = { has_variable = srw_reports_initialized } }
+		if = { limit = { srw_reports_switched_off = yes } srw_disable_reports = yes }
+		else = { srw_enable_reports = yes }
+	}
+}
+
+# Army scope. Keep report recipients, sites and wars independent across simultaneous sieges.
+srw_notice_army = {
+	save_scope_as = srw_report_besieger
+	if = {
+		limit = {
+			exists = location.barony_controller
+			location = { srw_can_order_engagement = yes }
+			is_army_in_siege = yes
+			NOT = { scope:srw_subscriber = { is_target_in_variable_list = { name = srw_reported_forts target = scope:srw_report_besieger.location } } }
+		}
+		location = { save_scope_as = srw_province }
+		if = {
+			limit = { srw_besieges_hostile_fort = { PROVINCE = scope:srw_province } }
+			scope:srw_subscriber = {
+				if = {
+					limit = { this = scope:srw_report_besieger.army_owner }
+					srw_dispatch_report = { MODE = 1 }
+				}
+				else_if = {
+					limit = {
+						srw_defends_against_army = { ARMY = scope:srw_report_besieger PROVINCE = scope:srw_province }
+						srw_can_report_sortie = { PROVINCE = scope:srw_province }
+					}
+					srw_dispatch_report = { MODE = 2 }
+				}
+			}
+		}
+	}
+}
+
+srw_dispatch_report = {
+	# A mobile court often has only the 25 men who must stay behind. Ask its
+	# recipient's client for the actual headcount before offering an order.
+	if = {
+		limit = { scope:srw_province = { srw_camp_holding = yes } NOT = { scope:srw_sampled_camp ?= scope:srw_province } }
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = srw_camps_to_check target = scope:srw_province } } }
+			add_to_variable_list = { name = srw_camps_to_check target = scope:srw_province }
+		}
+	}
+	else = { srw_send_siege_report = { MODE = $MODE$ } }
+}
+
+srw_send_siege_report = {
+	# A pulse can visit several forts and players. Replace every fact from the last site.
+	clear_saved_scope = srw_report_war
+	clear_saved_scope = srw_sieging_ruler
+	save_scope_as = srw_report_recipient
+	scope:srw_province = {
+		save_scope_as = srw_report_site
+		barony = { save_scope_as = srw_barony }
+		barony_controller = { save_scope_as = srw_report_controller }
+	}
+	scope:srw_report_besieger.army_owner = { save_scope_as = srw_report_attacker }
+	srw_resolve_siege = { MODE = $MODE$ }
+	if = {
+		limit = { exists = scope:srw_war exists = scope:srw_defender }
+		scope:srw_war = { save_scope_as = srw_report_war }
+		save_scope_value_as = { name = srw_subscription value = var:srw_reports_generation }
+		add_to_variable_list = { name = srw_reported_forts target = scope:srw_report_site }
+		trigger_event = srw_reports.$MODE$
+	}
+}
+# Covers stationary armies, sieges begun after arrival, and an existing siege when enabling.
+srw_scan_reports = {
+	save_scope_as = srw_subscriber
+	every_in_list = {
+		variable = srw_reported_forts
+		limit = { NOT = { any_army_in_location = { is_army_in_siege = yes } } }
+		add_to_temporary_list = srw_reports_ended
+	}
+	every_in_list = {
+		list = srw_reports_ended
+		scope:srw_subscriber = { remove_list_variable = { name = srw_reported_forts target = prev } }
+	}
+	every_army = { limit = { is_army_in_siege = yes } srw_notice_army = yes }
+	every_war_enemy = { every_army = { limit = { is_army_in_siege = yes } srw_notice_army = yes } }
+	every_liege_or_above = {
+		limit = { is_at_war = yes }
+		every_war_enemy = { every_army = { limit = { is_army_in_siege = yes } srw_notice_army = yes } }
+	}
+}

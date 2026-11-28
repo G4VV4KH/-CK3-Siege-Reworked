@@ -1,0 +1,10 @@
+﻿l_korean:
+ rule_srw_ai_siege_frequency: "Siege Reworked — AI의 돌격과 출격"
+ setting_srw_ai_siege_normal: "보통"
+ setting_srw_ai_siege_normal_desc: "AI 영주는 21일마다 진행 중인 공성의 전황을 살핍니다. 병력이 크게 앞서면 돌격하고 포위군이 약하면 수비대를 출격시킵니다."
+ setting_srw_ai_siege_rare: "드물게"
+ setting_srw_ai_siege_rare_desc: "AI 영주는 60일마다 진행 중인 공성의 전황을 살핍니다. 돌격과 출격에 필요한 병력 조건은 같습니다."
+ setting_srw_ai_siege_frequent: "자주"
+ setting_srw_ai_siege_frequent_desc: "AI 영주는 7일마다 진행 중인 공성의 전황을 살핍니다. 돌격과 출격에 필요한 병력 조건은 같습니다."
+ setting_srw_ai_siege_off: "비활성화"
+ setting_srw_ai_siege_off_desc: "플레이어만 Siege Reworked의 돌격과 수비대 출격을 명령할 수 있습니다."

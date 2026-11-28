@@ -1,0 +1,12 @@
+﻿srw_attr_food_name = {
+	type = province
+	text = { trigger = { var:srw_attr_food ?= 3 } localization_key = srw_attr_starving }
+	text = { trigger = { var:srw_attr_food ?= 2 } localization_key = srw_attr_shortage }
+	text = { localization_key = srw_attr_stocked }
+}
+srw_attr_health_name = {
+	type = province
+	text = { trigger = { var:srw_attr_health ?= 3 } localization_key = srw_attr_epidemic }
+	text = { trigger = { var:srw_attr_health ?= 2 } localization_key = srw_attr_outbreak }
+	text = { localization_key = srw_attr_healthy }
+}

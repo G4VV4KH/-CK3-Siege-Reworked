@@ -1,0 +1,4 @@
+﻿l_french:
+ srw_defenders_tip: "Effectif de la garnison pouvant combattre en campagne : #bold [Max_CFixedPoint(Subtract_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), '(CFixedPoint)0')|0]#!. Effectif restant dans la forteresse : [Min_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor'))|0]."
+ srw_defenders_physical_tip: "$srw_defenders_tip$\nDernier effectif recensé dans la propriété : [Siege.GetProvince.GetHolding.GetCurrentGarrisonSize]."
+ srw_report_reserve_tooltip: "Pour engager le combat, la garnison doit disposer de troupes en plus de celles qui gardent la forteresse."

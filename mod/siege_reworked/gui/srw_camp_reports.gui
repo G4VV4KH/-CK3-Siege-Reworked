@@ -1,0 +1,25 @@
+﻿window = {
+	name = srw_camp_reports
+	size = { 1 1 }
+	layer = middle
+	alwaystransparent = yes
+	visible = "[GetPlayer.IsValid]"
+	vbox = {
+		size = { 1 1 }
+		datamodel = "[GetPlayer.MakeScope.GetList('srw_camps_to_check')]"
+		item = {
+			widget = {
+				size = { 1 1 }
+				alwaystransparent = yes
+				datacontext = "[Scope.Province]"
+				state = {
+					name = srw_check_camp
+					trigger_on_create = yes
+					duration = 0.05
+					alpha = 1
+					on_finish = "[GetScriptedGui('srw_check_camp_report').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_sampled_camp', Province.MakeScope).AddScope('srw_current', MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetCurrentGarrisonSize))).End)]"
+				}
+			}
+		}
+	}
+}

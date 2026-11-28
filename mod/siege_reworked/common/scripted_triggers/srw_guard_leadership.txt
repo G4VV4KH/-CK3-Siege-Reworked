@@ -1,0 +1,25 @@
+﻿srw_can_lead_at_fort = {
+	location ?= scope:srw_site
+	is_in_army = no
+	is_incapable = no
+	# CK3's own get_valid_commander_list_trigger enumerates immediate
+	# vassals and courtiers of the army owner. The owner may lead personally.
+	OR = {
+		this = scope:srw_guard_owner
+		is_vassal_of = scope:srw_guard_owner
+		is_courtier_of = scope:srw_guard_owner
+	}
+	can_be_commander_now_trigger = { ARMY_OWNER = scope:srw_guard_owner }
+}
+
+# Character scope. Also usable by a negotiated surrender without raising an army.
+srw_free_castle_knight = {
+	location ?= scope:srw_site
+	is_in_army = no
+	is_alive = yes
+	is_imprisoned = no
+	OR = {
+		is_knight_of = scope:srw_guard_owner
+		AND = { exists = scope:srw_guard_castellan is_knight_of = scope:srw_guard_castellan }
+	}
+}

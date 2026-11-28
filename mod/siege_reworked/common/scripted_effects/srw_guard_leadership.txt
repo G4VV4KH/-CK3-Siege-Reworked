@@ -1,0 +1,62 @@
+﻿# The war participant fields the army. Its local castellan can have a
+# separate court and its own serving knights in this holding.
+srw_identify_guard_lords = {
+	save_scope_as = srw_site
+	$OWNER$ = { save_scope_as = srw_guard_owner }
+	clear_saved_scope = srw_guard_castellan
+	barony_controller ?= {
+		if = {
+			limit = { target_is_same_character_or_above = scope:srw_guard_owner }
+			save_scope_as = srw_guard_castellan
+		}
+	}
+}
+
+srw_select_guard_commander = {
+	srw_identify_guard_lords = { OWNER = $OWNER$ }
+	clear_saved_scope = srw_guard_commander
+	if = {
+		limit = { scope:srw_guard_owner = { srw_can_lead_at_fort = yes } }
+		scope:srw_guard_owner = { save_scope_as = srw_guard_commander }
+	}
+	else_if = {
+		limit = { exists = scope:srw_guard_castellan scope:srw_guard_castellan = { srw_can_lead_at_fort = yes } }
+		scope:srw_guard_castellan = { save_scope_as = srw_guard_commander }
+	}
+	else = {
+		ordered_character_in_location = {
+			limit = { srw_free_castle_knight = yes srw_can_lead_at_fort = yes }
+			order_by = martial
+			position = 0
+			check_range_bounds = no
+			save_scope_as = srw_guard_commander
+		}
+	}
+}
+
+# Record one closed list on the province before the native change of control.
+# This also includes a ruler serving as captain without knight enrollment.
+srw_snapshot_guard_roster = {
+	srw_identify_guard_lords = { OWNER = $OWNER$ }
+	$CAPTAIN$ = { save_scope_as = srw_roster_captain }
+	clear_variable_list = $LIST$
+	every_character_in_location = {
+		limit = { srw_free_castle_knight = yes NOT = { this = scope:srw_roster_captain } }
+		save_scope_as = srw_roster_knight
+		scope:srw_site = { add_to_variable_list = { name = $LIST$ target = scope:srw_roster_knight } }
+	}
+	add_to_variable_list = { name = $LIST$ target = scope:srw_roster_captain }
+}
+
+# Army scope. Apply before entering combat so the native combat side sees the
+# commander immediately. Touch only the newly created garrison army.
+srw_assign_guard_commander = {
+	if = {
+		limit = { exists = scope:srw_guard_commander }
+		assign_commander = scope:srw_guard_commander
+	}
+	else_if = {
+		limit = { exists = army_commander }
+		remove_commander = yes
+	}
+}

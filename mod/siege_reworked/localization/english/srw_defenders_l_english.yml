@@ -1,0 +1,4 @@
+﻿l_english:
+ srw_defenders_tip: "#bold [Max_CFixedPoint(Subtract_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), '(CFixedPoint)0')|0]#! garrison soldiers can take the field. [Min_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor'))|0] remain inside the fort."
+ srw_defenders_physical_tip: "$srw_defenders_tip$\nThe holding's latest physical garrison count is [Siege.GetProvince.GetHolding.GetCurrentGarrisonSize]."
+ srw_report_reserve_tooltip: "The garrison needs soldiers in addition to the defenders who must remain in the fort."

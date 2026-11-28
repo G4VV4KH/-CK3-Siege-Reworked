@@ -1,0 +1,6 @@
+﻿# The HUD also initializes an existing save with a stationary siege or an in-game reload.
+srw_bootstrap_reports = {
+	scope = character
+	is_shown = { is_ai = no NOT = { has_variable = srw_reports_initialized } }
+	effect = { srw_initialize_reports = yes }
+}

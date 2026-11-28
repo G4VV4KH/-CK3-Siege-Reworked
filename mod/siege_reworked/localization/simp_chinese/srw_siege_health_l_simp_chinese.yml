@@ -1,0 +1,10 @@
+﻿l_simp_chinese:
+ srw_attr_stocked: "要塞补给充足"
+ srw_attr_shortage: "补给日渐短缺"
+ srw_attr_starving: "守军陷入饥荒"
+ srw_attr_healthy: "守军健康"
+ srw_attr_outbreak: "城内出现疾病"
+ srw_attr_epidemic: "城内疫病蔓延"
+ srw_attr_food_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_food_name')]#!\n有效围攻天数：[SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_days').GetValueWithDefault('(CFixedPoint)0')|0]天。\n第45天，守军损失剩余兵力的5%；第90天损失10%，此后每30天再损失剩余兵力的5%。"
+ srw_attr_health_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_health_name')]#!\n每有效围攻30天，有20%的概率发生疾病，若已有疾病则可能进一步扩散。初次发病使守军损失剩余兵力的3%，蔓延为疫病时再损失6%。"
+ srw_attr_bombardment_tooltip: "#T 轰击#!\n每个有效围攻日，已部署的攻城武器会给守军造成[SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_rate').GetValueWithDefault('(CFixedPoint)0')|2]人的伤亡。零头计入次日。\n地产会定期更新兵力，尚待计入的伤亡为[SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_loss_debt').GetValueWithDefault('(CFixedPoint)0')|1]人。"

@@ -1,0 +1,10 @@
+﻿l_simp_chinese:
+ rule_srw_ai_siege_frequency: "Siege Reworked：AI强攻与出击"
+ setting_srw_ai_siege_normal: "正常"
+ setting_srw_ai_siege_normal_desc: "AI统治者每21天评估一次围攻局势。进攻方兵力占绝对优势时会发动强攻，守军发现围城兵力薄弱时会出击。"
+ setting_srw_ai_siege_rare: "低频"
+ setting_srw_ai_siege_rare_desc: "AI统治者每60天评估一次围攻局势。强攻与出击所需的兵力条件相同。"
+ setting_srw_ai_siege_frequent: "高频"
+ setting_srw_ai_siege_frequent_desc: "AI统治者每7天评估一次围攻局势。强攻与出击所需的兵力条件相同。"
+ setting_srw_ai_siege_off: "禁用"
+ setting_srw_ai_siege_off_desc: "只有玩家能下令发动Siege Reworked的强攻或派守军出击。"

@@ -1,0 +1,116 @@
+﻿# All effects run on the holding province. Only refill when the measured native
+# capacity is safe for the stored headcount. Taking/releasing the ceiling in one
+# script tick reads stale engine state, so the observer advances work on later dates.
+srw_start_return = {
+    if = { limit = { has_variable = srw_capitulating } srw_finish_engagement = yes }
+    else = { srw_start_guard_return = yes }
+}
+srw_start_guard_return = {
+	srw_remove_capture_party = yes
+	srw_remove_province_modifier = { MODIFIER = srw_muster }
+	set_variable = { name = srw_stage value = 3 }
+	set_variable = { name = srw_entered_age value = 0 }
+	clamp_variable = { name = srw_target min = 0 max = var:srw_original }
+	if = {
+		limit = { var:srw_target <= srw_garrison_floor }
+		# The remaining men already hold the walls; removing the ceiling allows normal recovery.
+		srw_finish_engagement = yes
+	}
+	else = {
+		set_variable = { name = srw_previous_max value = var:srw_natural }
+		set_variable = { name = srw_previous_units value = 0 }
+		set_variable = { name = srw_slope value = building_max_garrison }
+		if = {
+			limit = { var:srw_slope <= 0 }
+			set_variable = { name = srw_slope value = var:srw_natural }
+		}
+		set_variable = {
+			name = srw_units
+			value = { value = var:srw_natural subtract = var:srw_target multiply = 100000 divide = var:srw_slope round = yes }
+		}
+		set_variable = { name = srw_attempts value = 1 }
+		srw_change_return_cap = yes
+	}
+}
+
+srw_revise_return_cap = {
+	# Estimate the effective per-province slope from two observed capacities,
+	# not from an assumed universal relation between buildings and maximum troops.
+	if = {
+		limit = { var:srw_previous_units != var:srw_units scope:srw_maximum != var:srw_previous_max }
+		set_local_variable = { name = srw_unit_difference value = { value = var:srw_units subtract = var:srw_previous_units } }
+		set_local_variable = {
+			name = srw_measured_slope
+			value = { value = var:srw_previous_max subtract = scope:srw_maximum multiply = 100000 divide = local_var:srw_unit_difference }
+		}
+		if = {
+			limit = { local_var:srw_measured_slope > 0 }
+			set_variable = { name = srw_slope value = local_var:srw_measured_slope }
+		}
+	}
+	set_variable = { name = srw_previous_max value = scope:srw_maximum }
+	set_variable = { name = srw_previous_units value = var:srw_units }
+	set_local_variable = {
+		name = srw_step
+		value = { value = scope:srw_maximum subtract = var:srw_target multiply = 100000 divide = var:srw_slope round = yes }
+	}
+	if = {
+		limit = { local_var:srw_step = 0 }
+		if = {
+			limit = { scope:srw_maximum > var:srw_target }
+			change_variable = { name = srw_units add = 1 }
+		}
+		else = { change_variable = { name = srw_units subtract = 1 } }
+	}
+	else = { change_variable = { name = srw_units add = local_var:srw_step } }
+	change_variable = { name = srw_attempts add = 1 }
+	srw_change_return_cap = yes
+}
+
+srw_observe_return = {
+	change_variable = { name = srw_cap_wait add = 1 }
+	if = {
+		# Recovery can continue naturally while no player can read the native cap.
+		# If the returned troops are already present, imposing another ceiling
+		# would destroy ordinary reinforcements. Otherwise resume calibration.
+		limit = { has_variable = srw_return_suspended }
+		remove_variable = srw_return_suspended
+		if = { limit = { scope:srw_current >= var:srw_target } srw_finish_engagement = yes }
+		else_if = { limit = { scope:srw_maximum = var:srw_target } refill_garrison = yes srw_finish_engagement = yes }
+		else = { srw_start_return = yes }
+	}
+	else_if = {
+		limit = { scope:srw_maximum = var:srw_target }
+		refill_garrison = yes
+		srw_finish_engagement = yes
+	}
+	else_if = {
+		# A full-strength cancellation can have no correction to apply. After a
+		# confirmed cap refresh, an unavoidable rounding gap must never create men.
+		limit = {
+			var:srw_attempts >= 6 scope:srw_maximum < var:srw_target
+			scope:srw_maximum > srw_garrison_floor
+			var:srw_cap_wait >= 2
+		}
+		refill_garrison = yes
+		srw_finish_engagement = yes
+	}
+	else_if = {
+		limit = { var:srw_entered_age >= 190 }
+		if = { limit = { scope:srw_maximum <= var:srw_target } refill_garrison = yes }
+		srw_finish_engagement = yes
+	}
+	else_if = {
+		limit = {
+			OR = {
+				AND = {
+					scope:srw_maximum > srw_garrison_floor
+					var:srw_cap_wait >= 2
+					scope:srw_maximum != var:srw_previous_max
+				}
+				var:srw_cap_wait >= 40
+			}
+		}
+		srw_revise_return_cap = yes
+	}
+}

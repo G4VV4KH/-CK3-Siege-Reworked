@@ -1,0 +1,10 @@
+﻿l_french:
+ srw_attr_stocked: "La place a des vivres"
+ srw_attr_shortage: "Les vivres s’épuisent"
+ srw_attr_starving: "La garnison meurt de faim"
+ srw_attr_healthy: "La garnison est en bonne santé"
+ srw_attr_outbreak: "La maladie sévit dans l’enceinte"
+ srw_attr_epidemic: "Une épidémie sévit dans l’enceinte"
+ srw_attr_food_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_food_name')]#!\nJours de siège effectif : [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_days').GetValueWithDefault('(CFixedPoint)0')|0].\nAu 45e jour, la garnison perd 5 % de son effectif restant. Elle en perd 10 % au 90e jour, puis encore 5 % tous les 30 jours."
+ srw_attr_health_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_health_name')]#!\nTous les 30 jours de siège effectif, il y a 20 % de chances qu’une maladie se déclare ou se propage. Un premier foyer coûte 3 % de l’effectif restant. S’il devient une épidémie, la garnison perd encore 6 % de ses troupes."
+ srw_attr_bombardment_tooltip: "#T Bombardement#!\nLes engins de siège en position causent [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_rate').GetValueWithDefault('(CFixedPoint)0')|2] pertes à la garnison par jour de siège effectif. Les fractions se cumulent d’un jour sur l’autre.\nL’effectif de la propriété est actualisé périodiquement. Pertes à déduire à la prochaine actualisation : [SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_loss_debt').GetValueWithDefault('(CFixedPoint)0')|1]."

@@ -1,0 +1,11 @@
+﻿l_polish:
+ srw_map_intact: "Mury nienaruszone"
+ srw_map_small: "Mały wyłom"
+ srw_map_large: "Duży wyłom"
+ srw_map_siege_tip: "#T [Siege.GetName]#!\nGarnizon: #bold [SrwMapHeadcount(Siege)|0] / [SrwMapCapacity(Siege)|0]#!\n[SelectLocalization(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwMapWalls(Siege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]\nLiczebność, przy której nastąpi kapitulacja: [Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')|0]"
+ srw_retained_breach_tip: "#T [SelectLocalization(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)1'),'srw_map_intact',Select_CString(EqualTo_CFixedPoint(SrwWindowWalls(SiegeWindow.GetSiege),'(CFixedPoint)2'),'srw_map_small','srw_map_large'))]#!\nWyłom po poprzednim szturmie wciąż zieje w murach."
+ srw_native_breach_tip: "[SiegeWindow.GetBreachStateTooltip]"
+ srw_window_garrison_count: "Garnizon: [SrwMapHeadcount(SiegeWindow.GetSiege)|0] / [SrwMapCapacity(SiegeWindow.GetSiege)|0]"
+ srw_blockade_fire: "Dzienne straty od ostrzału"
+ srw_blockade_daily: "[SiegeWindow.GetSiege.GetProvince.MakeScope.ScriptValue('srw_display_artillery')|2]"
+ srw_blockade_tip: "Rozstawione machiny oblężnicze zadają garnizonowi straty każdego dnia skutecznej blokady. Garnizon osłabiają również głód i choroby."

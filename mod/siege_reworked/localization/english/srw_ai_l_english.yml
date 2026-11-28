@@ -1,0 +1,10 @@
+﻿l_english:
+ rule_srw_ai_siege_frequency: "Siege Reworked — AI assaults and sorties"
+ setting_srw_ai_siege_normal: "Normal"
+ setting_srw_ai_siege_normal_desc: "AI rulers review ongoing sieges every 21 days. They assault when they have a large numerical advantage and sally when the besieging force is weak."
+ setting_srw_ai_siege_rare: "Rare"
+ setting_srw_ai_siege_rare_desc: "AI rulers review ongoing sieges every 60 days. The same troop-strength requirements apply."
+ setting_srw_ai_siege_frequent: "Frequent"
+ setting_srw_ai_siege_frequent_desc: "AI rulers review ongoing sieges every 7 days. The same troop-strength requirements apply."
+ setting_srw_ai_siege_off: "Disabled"
+ setting_srw_ai_siege_off_desc: "Only players may order Siege Reworked assaults and garrison sorties."

@@ -1,0 +1,10 @@
+﻿l_japanese:
+ srw_attr_stocked: "砦の物資は十分"
+ srw_attr_shortage: "物資が乏しくなっている"
+ srw_attr_starving: "守備隊が飢えている"
+ srw_attr_healthy: "守備隊は健在"
+ srw_attr_outbreak: "城内で病が発生"
+ srw_attr_epidemic: "城内で疫病が流行"
+ srw_attr_food_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_food_name')]#!\n有効な包囲日数：[SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_days').GetValueWithDefault('(CFixedPoint)0')|0]日。\n45日目に残存兵力の5%、90日目に10%を失う。以後は30日ごとに、その時点の残存兵力の5%を失う。"
+ srw_attr_health_tooltip: "#T [SiegeWindow.GetSiege.GetProvince.Custom('srw_attr_health_name')]#!\n有効な包囲が30日続くごとに、20%の確率で病が発生し、すでに発生していれば流行が広がる。発生時には残存兵力の3%、流行が広がればさらに6%を失う。"
+ srw_attr_bombardment_tooltip: "#T 砲撃#!\n配備した攻城兵器によって、有効な包囲が続く日は守備隊に一日あたり[SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_attr_rate').GetValueWithDefault('(CFixedPoint)0')|2]人の損害が出る。端数は翌日に繰り越される。\n領分の守備兵数は定期的に更新される。次の更新を待つ損害：[SiegeWindow.GetSiege.GetProvince.MakeScope.Var('srw_loss_debt').GetValueWithDefault('(CFixedPoint)0')|1]人。"

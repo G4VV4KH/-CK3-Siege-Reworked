@@ -1,0 +1,447 @@
+﻿# Province scope. Character/army/war resolution is shared by the siege window and reports.
+srw_order_engagement = {
+	save_scope_as = srw_site
+	save_scope_value_as = { name = srw_order_mode value = $MODE$ }
+	if = {
+		limit = {
+			srw_can_order_engagement = yes
+			exists = scope:srw_driver
+			exists = scope:srw_besieger
+			exists = scope:srw_defender
+			exists = scope:srw_war
+			scope:srw_driver = { is_ai = no is_alive = yes }
+			scope:srw_besieger = {
+				location = scope:srw_site
+				is_army_in_siege = yes
+				is_army_in_combat = no
+				exists = army_owner
+				NOT = { army_owner = scope:srw_defender }
+			}
+			scope:srw_war = {
+				any_war_participant = { this = scope:srw_defender }
+				any_war_participant = { this = scope:srw_besieger.army_owner }
+			}
+			scope:srw_siege_valid = yes
+			scope:srw_attackers > 0
+			scope:srw_current > srw_garrison_floor
+			srw_order_garrison > srw_garrison_floor
+			scope:srw_maximum >= scope:srw_current
+			OR = {
+				scope:srw_siege_blocked = no
+				AND = { scope:srw_order_mode = 2 scope:srw_blocked_by_garrison = yes }
+			}
+		}
+		set_variable = { name = srw_driver value = scope:srw_driver }
+		set_variable = { name = srw_mode value = $MODE$ }
+		set_variable = { name = srw_original value = srw_order_garrison }
+		set_variable = { name = srw_natural value = scope:srw_maximum }
+		if = { limit = { has_variable = srw_loss_natural }
+			set_variable = { name = srw_natural value = { value = scope:srw_maximum min = var:srw_loss_natural } }
+		}
+		set_variable = { name = srw_besieger value = scope:srw_besieger }
+		set_variable = { name = srw_attacker value = scope:srw_besieger.army_owner }
+		set_variable = { name = srw_defender value = scope:srw_defender }
+		set_variable = { name = srw_war value = scope:srw_war }
+		set_variable = { name = srw_controller value = barony_controller }
+		set_variable = { name = srw_siege_id value = scope:srw_siege_id }
+		if = { limit = { scope:srw_order_mode = 1 } srw_assault_save_conditions = yes }
+		set_variable = { name = srw_wall_tier value = srw_wall_tier }
+		set_variable = { name = srw_entered_age value = 0 }
+		set_variable = { name = srw_stage value = 1 }
+		srw_rearm_observer = yes
+		if = { limit = { NOT = { has_global_variable = srw_sequence } } set_global_variable = { name = srw_sequence value = 0 } }
+		change_global_variable = { name = srw_sequence add = 1 }
+		set_variable = { name = srw_token value = global_var:srw_sequence }
+		save_scope_value_as = { name = srw_expected_token value = var:srw_token }
+		trigger_event = { on_action = srw_watchdog days = 7 }
+		if = {
+			limit = { scope:srw_order_mode = 1 NOT = { var:srw_parley_last_siege ?= scope:srw_siege_id } }
+			srw_open_parley = yes
+		}
+		else = { srw_muster_after_terms = yes }
+	}
+}
+
+srw_spawn_guards = {
+	var:srw_defender = {
+		spawn_army = {
+			name = srw_guard_army_name
+			men_at_arms = { type = $REGIMENT$ men = scope:srw_site.var:srw_fielded }
+			location = scope:srw_rally
+			origin = scope:srw_site
+			war = scope:srw_site.var:srw_war
+			inheritable = no
+			save_scope_as = srw_guard_force
+		}
+	}
+}
+
+srw_find_empty_rally = {
+	clear_saved_scope = srw_rally
+	random_neighboring_province = {
+		limit = { exists = barony NOT = { any_army_in_location = { always = yes } } }
+		save_scope_as = srw_rally
+	}
+	if = {
+		limit = { NOT = { exists = scope:srw_rally } }
+		$OWNER$ = {
+			random_realm_province = {
+				limit = { exists = barony NOT = { this = scope:srw_site } NOT = { any_army_in_location = { always = yes } } }
+				save_scope_as = srw_rally
+			}
+		}
+	}
+}
+
+srw_deploy_guards = {
+	# Deployment at an empty land province immediately followed by movement into the
+	# fort creates native combat. There is no calendar tick in between these effects.
+	srw_find_empty_rally = { OWNER = var:srw_defender }
+	srw_select_guard_commander = { OWNER = var:srw_defender }
+	if = {
+		limit = { exists = scope:srw_rally }
+		set_variable = { name = srw_reserve value = scope:srw_current }
+		set_variable = { name = srw_fielded value = { value = var:srw_original subtract = var:srw_reserve } }
+		if = { limit = { srw_camp_holding = yes } srw_spawn_guards = { REGIMENT = srw_camp_riders } }
+		else_if = { limit = { has_holding_type = tribal_holding } srw_spawn_guards = { REGIMENT = srw_tribal_guard } }
+		else_if = { limit = { OR = { var:srw_mode = 2 var:srw_wall_tier <= 0 } } srw_spawn_guards = { REGIMENT = srw_garrison_guard } }
+		else_if = { limit = { var:srw_wall_tier = 1 } srw_spawn_guards = { REGIMENT = srw_wall_guard_1 } }
+		else_if = { limit = { var:srw_wall_tier = 2 } srw_spawn_guards = { REGIMENT = srw_wall_guard_2 } }
+		else_if = { limit = { var:srw_wall_tier = 3 } srw_spawn_guards = { REGIMENT = srw_wall_guard_3 } }
+		else_if = { limit = { var:srw_wall_tier = 4 } srw_spawn_guards = { REGIMENT = srw_wall_guard_4 } }
+		else_if = { limit = { var:srw_wall_tier = 5 } srw_spawn_guards = { REGIMENT = srw_wall_guard_5 } }
+		if = {
+			limit = { exists = scope:srw_guard_force }
+			set_variable = { name = srw_guard_army value = scope:srw_guard_force }
+			scope:srw_guard_force = {
+				random_army_maa_regiment = { limit = { srw_guard_type = yes } save_scope_as = srw_guard_regiment }
+			}
+			if = {
+				limit = { exists = scope:srw_guard_regiment }
+				set_variable = { name = srw_regiment value = scope:srw_guard_regiment }
+				if = {
+					limit = { scope:srw_guard_regiment = { maa_current_troops_count = scope:srw_site.var:srw_fielded } }
+					set_variable = { name = srw_stage value = 2 }
+					set_variable = { name = srw_entered_age value = 0 }
+					scope:srw_guard_force = {
+						srw_assign_guard_commander = yes
+						set_army_location = scope:srw_site
+					}
+					srw_bind_battle = yes
+				}
+			}
+		}
+	}
+	if = {
+		limit = { var:srw_stage = 1 }
+		# A missing rally point or failed spawn cannot consume the garrison.
+		srw_muster_interrupted = yes
+		srw_remove_guard = yes
+		set_variable = { name = srw_target value = var:srw_original }
+		srw_start_return = yes
+	}
+}
+
+srw_bind_battle = {
+	# An allied army can merge or split between the order and the first combat tick.
+	# Follow the exact regiment to its carrier. Never infer defenders from an army name.
+	if = {
+		limit = {
+			var:srw_stage = 2
+			NOT = { exists = var:srw_battle }
+			exists = var:srw_regiment
+			NOT = {
+				exists = var:srw_guard_army.involved_combat_side
+				var:srw_guard_army = {
+					any_army_maa_regiment = { this = scope:srw_site.var:srw_regiment }
+				}
+			}
+		}
+		random_army_in_location = {
+			limit = {
+				is_army_in_combat = yes
+				any_army_maa_regiment = { this = scope:srw_site.var:srw_regiment }
+			}
+			save_scope_as = srw_engaged_carrier
+		}
+		if = {
+			limit = { exists = scope:srw_engaged_carrier }
+			set_variable = { name = srw_guard_army value = scope:srw_engaged_carrier }
+		}
+	}
+	if = {
+		limit = {
+			var:srw_stage = 2
+			NOT = { exists = var:srw_battle }
+			exists = var:srw_guard_army.involved_combat_side
+			var:srw_guard_army.involved_combat_side.combat.location = scope:srw_site
+			OR = {
+				AND = {
+					exists = var:srw_besieger.involved_combat_side
+					var:srw_guard_army.involved_combat_side.enemy_side = var:srw_besieger.involved_combat_side
+				}
+				AND = {
+					exists = var:srw_guard_army.involved_combat_side.combat.combat_war
+					var:srw_guard_army.involved_combat_side.combat.combat_war = var:srw_war
+					var:srw_guard_army.involved_combat_side.enemy_side = {
+						any_side_participant = { this = scope:srw_site.var:srw_attacker }
+					}
+				}
+			}
+		}
+		set_variable = { name = srw_battle value = var:srw_guard_army.involved_combat_side.combat }
+		set_variable = { name = srw_guard_side value = var:srw_guard_army.involved_combat_side }
+		if = {
+			limit = { var:srw_mode = 1 var:srw_guard_side = { is_combat_side_attacker = no } }
+			srw_grant_wall_advantage = yes
+		}
+	}
+}
+
+srw_remove_guard = {
+	if = {
+		limit = { exists = var:srw_regiment }
+		var:srw_regiment = { destroy_maa_regiment = yes }
+	}
+	else_if = {
+		# This fallback is permitted only in the deployment callback, before the
+		# new, isolated army can join combat or merge with anyone else's soldiers.
+		limit = { var:srw_stage ?= 1 exists = var:srw_guard_army }
+		var:srw_guard_army = {
+			every_army_maa_regiment = { limit = { srw_guard_type = yes } destroy_maa_regiment = yes }
+		}
+	}
+}
+
+srw_count_and_remove_guard = {
+	set_variable = { name = srw_survivors value = 0 }
+	if = {
+		limit = { exists = var:srw_regiment }
+		var:srw_regiment = { save_scope_value_as = { name = srw_guard_count value = maa_current_troops_count } }
+		set_variable = { name = srw_survivors value = scope:srw_guard_count }
+		clamp_variable = { name = srw_survivors min = 0 max = var:srw_fielded }
+	}
+	set_variable = { name = srw_target value = { value = var:srw_reserve add = var:srw_survivors } }
+	srw_remove_guard = yes
+	remove_variable = srw_regiment
+	remove_variable = srw_guard_army
+	srw_clear_wall_advantage = yes
+}
+
+# Both native battle-end callbacks provide combat sides. The first to arrive
+# freezes the final count and removes the regiment while still in the battle
+# province, even with the siege panel closed or the losing force about to retreat.
+# Side membership can include unrelated allies; use the saved regiment alone.
+srw_resolve_battle_winner = {
+	save_scope_as = srw_winner
+	combat = { save_scope_as = srw_ended_battle }
+	combat.location = {
+		save_scope_as = srw_site
+		srw_bind_battle = yes
+		if = {
+			limit = {
+				exists = var:srw_battle var:srw_battle = scope:srw_ended_battle
+				exists = var:srw_guard_side NOT = { has_variable = srw_battle_won }
+			}
+			set_variable = { name = srw_battle_ended_on value = current_date }
+			if = { limit = { var:srw_guard_side = scope:srw_winner } set_variable = { name = srw_battle_won value = 1 } }
+			else = { set_variable = { name = srw_battle_won value = 0 } }
+			srw_assault_record_repulse = yes
+			srw_count_and_remove_guard = yes
+			save_scope_value_as = { name = srw_expected_token value = var:srw_token }
+			# CK3 reports its winning side before it flushes the finished combat.
+			# The regiment is already counted and gone. Admit only that still-visible
+			# combat and the original stationary winner; another enemy blocks dispatch.
+			if = {
+				limit = {
+					var:srw_battle_won = 0 var:srw_mode = 1
+					srw_surrender_force_present = yes
+				}
+				srw_start_capture = yes
+			}
+			if = {
+				limit = { var:srw_stage ?= 2 }
+				trigger_event = { on_action = srw_settle_finished_battle days = 1 }
+			}
+		}
+	}
+}
+
+srw_start_capture = {
+	# Moving one messenger across a hostile county border can cost the whole
+	# regiment. Use an empty barony in the same county, then a friendly origin.
+	clear_saved_scope = srw_rally
+	barony.county = {
+		random_county_province = {
+			limit = { exists = barony NOT = { this = scope:srw_site } NOT = { any_army_in_location = { always = yes } } }
+			save_scope_as = srw_rally
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:srw_rally } }
+		var:srw_attacker = {
+			random_realm_province = {
+				limit = { exists = barony barony_controller = scope:srw_site.var:srw_attacker NOT = { this = scope:srw_site } NOT = { any_army_in_location = { always = yes } } }
+				save_scope_as = srw_rally
+			}
+		}
+	}
+	if = { limit = { NOT = { exists = scope:srw_rally } } srw_find_empty_rally = { OWNER = var:srw_attacker } }
+	if = {
+		limit = {
+			exists = scope:srw_rally
+			OR = { srw_surrender_force_present = yes
+				AND = { scope:srw_restoring_surrender_site ?= this has_variable = srw_reoccupation_token
+					var:srw_besieger ?= var:srw_reoccupation_army srw_restored_fort_is_still_contested = yes }
+			}
+			var:srw_besieger = { NOT = { any_army_maa_regiment = { is_maa_type = srw_surrender_party } } }
+		}
+		# Merging during spawn can invalidate the besieger's native army handle.
+		# Create and mark the exact carriage regiment before dispatch instead.
+		var:srw_attacker = {
+			spawn_army = {
+				name = srw_surrender_party_name
+				men_at_arms = { type = srw_surrender_party men = 1 }
+				location = scope:srw_rally
+				origin = scope:srw_site
+				war = scope:srw_site.var:srw_war
+				inheritable = no
+				save_scope_as = srw_capture_force
+			}
+		}
+		scope:srw_capture_force ?= {
+			random_army_maa_regiment = { limit = { is_maa_type = srw_surrender_party } save_scope_as = srw_capture_regiment }
+		}
+		if = {
+			limit = { exists = scope:srw_capture_regiment }
+			set_variable = { name = srw_relief_regiment value = scope:srw_capture_regiment }
+			set_variable = { name = srw_capture_army value = scope:srw_capture_force }
+			var:srw_besieger = { set_variable = { name = srw_capture_site value = scope:srw_site } }
+			set_variable = { name = srw_stage value = 4 }
+			if = { limit = { NOT = { has_variable = srw_capture_retried } } set_variable = { name = srw_entered_age value = 0 } }
+			scope:srw_capture_force = {
+				# Its first movement is from the rally to the fort. The arriving
+				# regiment's actual carrier receives its departure marker below.
+				set_army_location = scope:srw_site
+			}
+			if = {
+				limit = { has_variable = srw_stage var:srw_stage = 4 exists = var:srw_relief_regiment }
+				random_army_in_location = {
+					limit = { any_army_maa_regiment = { this = scope:srw_site.var:srw_relief_regiment } }
+					save_scope_as = srw_delivered_force
+				}
+				scope:srw_delivered_force ?= {
+					set_variable = { name = srw_capture_site value = scope:srw_site }
+					scope:srw_site = {
+						set_variable = { name = srw_capture_army value = scope:srw_delivered_force }
+						set_variable = { name = srw_capture_delivered value = yes }
+					}
+				}
+			}
+		}
+	}
+	# Occupation may already have completed during this callback.
+	if = { limit = { has_variable = srw_stage var:srw_stage = 2 } srw_start_return = yes }
+}
+
+srw_remove_capture_party = {
+	if = {
+		limit = { exists = var:srw_besieger var:srw_besieger.var:srw_capture_site ?= this }
+		var:srw_besieger = { remove_variable = srw_capture_site }
+	}
+	if = {
+		limit = { exists = var:srw_capture_army var:srw_capture_army.var:srw_capture_site ?= this }
+		var:srw_capture_army = { remove_variable = srw_capture_site }
+	}
+	if = {
+		limit = { exists = var:srw_relief_regiment }
+		var:srw_relief_regiment = { destroy_maa_regiment = yes }
+	}
+	remove_variable = srw_relief_regiment
+	remove_variable = srw_capture_army
+	remove_variable = srw_capture_delivered
+}
+
+srw_end_battle = {
+	if = {
+		limit = { has_variable = srw_stage var:srw_stage = 2 }
+		# Read only the original special regiment. Knights, relief armies and allied
+		# participants never become members of the garrison.
+		# Also settles an interrupted battle or a stage-2 save written by an older
+		# version that recorded the winner and deferred the actual regiment removal.
+		if = { limit = { NOT = { has_variable = srw_survivors } } srw_count_and_remove_guard = yes }
+		if = {
+			limit = { has_variable = srw_battle_won var:srw_battle_won = 0 var:srw_mode = 1 }
+			# The losing army can still be resolving combat on its final day.
+			# Older saves may already hold a victory without its date.
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = srw_battle_ended_on }
+						var:srw_battle_ended_on < current_date
+					}
+				}
+				srw_start_capture = yes
+			}
+		}
+		else = { srw_start_return = yes }
+	}
+}
+
+srw_finish_engagement = {
+	# The attrition timer or a GUI observation can see the new controller before
+	# CK3 dispatches on_siege_completion. Only that callback can settle terms.
+	if = { limit = { srw_terms_waiting_for_occupation = yes } srw_await_occupation_receipt = yes }
+	else = { srw_release_engagement = yes }
+}
+
+srw_release_engagement = {
+	save_scope_as = srw_site
+	srw_assault_clear_conditions = yes
+	if = { limit = { exists = var:srw_driver } var:srw_driver = { save_scope_as = srw_driver } srw_unwatch_province = yes }
+	srw_remove_guard = yes
+	srw_remove_capture_party = yes
+	srw_clear_wall_advantage = yes
+	if = { limit = { NOR = { has_variable = srw_capitulating has_variable = srw_loss_natural } }
+        srw_clear_return_modifiers = yes
+	srw_remove_province_modifier = { MODIFIER = srw_muster }
+    }
+	srw_clear_terms = yes
+    remove_variable = srw_capitulating
+	remove_variable = srw_stage
+	remove_variable = srw_ai_orderer
+	remove_variable = srw_mode
+	remove_variable = srw_original
+	remove_variable = srw_natural
+	remove_variable = srw_driver
+	remove_variable = srw_besieger
+	remove_variable = srw_attacker
+	remove_variable = srw_defender
+	remove_variable = srw_war
+	remove_variable = srw_controller
+	remove_variable = srw_siege_id
+	remove_variable = srw_wall_tier
+	remove_variable = srw_entered_age
+	remove_variable = srw_last_muster_max
+	remove_variable = srw_guard_army
+	remove_variable = srw_regiment
+	remove_variable = srw_battle
+	remove_variable = srw_guard_side
+	remove_variable = srw_battle_won
+	remove_variable = srw_battle_ended_on
+	remove_variable = srw_survivors
+	remove_variable = srw_fielded
+	remove_variable = srw_reserve
+	remove_variable = srw_target
+	remove_variable = srw_units
+	remove_variable = srw_previous_max
+	remove_variable = srw_previous_units
+	remove_variable = srw_slope
+	remove_variable = srw_cap_wait
+	remove_variable = srw_attempts
+	remove_variable = srw_return_suspended
+	remove_variable = srw_relief_regiment
+	remove_variable = srw_capture_retried
+	remove_variable = srw_missing_eyes
+	remove_variable = srw_token
+}
