@@ -47,6 +47,7 @@
 
 ## Мод на других площадках
 
+- [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847315392)
 - [GitHub](https://github.com/G4VV4KH/-CK3-Siege-Reworked)
 
 ## Мои другие моды
