@@ -1,5 +1,9 @@
 # Siege Reworked development notes
 
+## 0.1.1 for CK3 1.21.1
+
+Updated the siege map layer for CK3 1.21.1. Siege markers now coexist with the updated market and trader pins, route highlights and zoom behavior. The release was checked by static comparison with the installed game.
+
 ## Repository layout
 
 The game reads the files under `mod/siege_reworked/`. Its portable launcher wrapper sits next to that directory. `publishing/description.en.md` is the English publication source for this revision. `README.md` includes the player guide and screenshots.
