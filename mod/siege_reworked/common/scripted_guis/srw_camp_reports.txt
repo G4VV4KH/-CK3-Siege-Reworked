@@ -1,6 +1,15 @@
-﻿srw_check_camp_report = {
+﻿# The HUD can lose a siege between scheduling a reading and displaying it.
+srw_drop_report_sample = {
 	scope = character
-	saved_scopes = { srw_sampled_camp srw_current }
+	saved_scopes = { srw_sampled_camp }
+	effect = {
+		remove_list_variable = { name = srw_camps_to_check target = scope:srw_sampled_camp }
+	}
+}
+
+srw_check_camp_report = {
+	scope = character
+	saved_scopes = { srw_sampled_camp srw_current srw_attackers srw_sieging_ruler srw_siege_id srw_siege_valid srw_siege_blocked srw_blocked_by_garrison }
 	effect = {
 		if = {
 			limit = {
@@ -8,32 +17,35 @@
 				is_target_in_variable_list = { name = srw_camps_to_check target = scope:srw_sampled_camp }
 			}
 			remove_list_variable = { name = srw_camps_to_check target = scope:srw_sampled_camp }
+			# CK3 excludes an undersized force from the native siege total. Count
+			# actual stationary besiegers only when the garrison blocks this siege.
 			if = {
-				limit = { has_variable = srw_reports_enabled }
+				limit = { scope:srw_attackers ?= 0 scope:srw_siege_blocked ?= yes scope:srw_blocked_by_garrison ?= yes }
+				scope:srw_sampled_camp = { save_scope_as = srw_province }
+				srw_read_blockaded_armies = yes
+			}
+			# The daily scan can retry if the native siege has not acquired both forces yet.
+			if = {
+				limit = { has_variable = srw_reports_enabled srw_report_sample_ready = yes }
 				save_scope_as = srw_subscriber
+				clear_saved_scope = srw_report_besieger
 				scope:srw_sampled_camp = {
 					random_army_in_location = {
 						limit = {
+							army_size > 0
 							srw_besieges_hostile_fort = { PROVINCE = scope:srw_sampled_camp }
 							OR = {
 								army_owner = scope:srw_subscriber
-								scope:srw_subscriber = { srw_defends_against_army = { ARMY = prev PROVINCE = scope:srw_sampled_camp } }
+								AND = {
+									army_owner = scope:srw_sieging_ruler
+									scope:srw_subscriber = { srw_defends_against_army = { ARMY = prev PROVINCE = scope:srw_sampled_camp } }
+								}
 							}
 						}
 						save_scope_as = srw_report_besieger
 					}
 				}
-				if = {
-					limit = { exists = scope:srw_report_besieger }
-					if = {
-						limit = { scope:srw_current > srw_garrison_floor }
-						scope:srw_report_besieger = { srw_notice_army = yes }
-					}
-					else_if = {
-						limit = { NOT = { is_target_in_variable_list = { name = srw_reported_forts target = scope:srw_sampled_camp } } }
-						add_to_variable_list = { name = srw_reported_forts target = scope:srw_sampled_camp }
-					}
-				}
+				scope:srw_report_besieger ?= { srw_notice_army = yes }
 			}
 		}
 	}

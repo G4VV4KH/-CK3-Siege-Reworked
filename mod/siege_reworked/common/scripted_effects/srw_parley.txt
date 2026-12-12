@@ -2,6 +2,26 @@
 	if = { limit = { srw_parley_allowed = yes } srw_ask_guard_commander = yes }
 	else = { srw_muster_after_terms = yes }
 }
+srw_open_holder_parley = {
+	set_variable = { name = srw_terms_holder value = var:srw_driver }
+	srw_select_guard_commander = { OWNER = var:srw_defender }
+	if = { limit = { exists = scope:srw_guard_commander }
+		scope:srw_guard_commander = { save_scope_as = srw_terms_captain }
+	}
+	else = {
+		# The holder speaks for a leaderless fort without becoming a member of its garrison.
+		var:srw_terms_holder = { save_scope_as = srw_terms_captain }
+		set_variable = { name = srw_terms_no_captain value = yes }
+	}
+	var:srw_attacker = { save_scope_as = srw_terms_judge }
+	barony = { save_scope_as = srw_terms_town }
+	set_variable = { name = srw_terms_captain value = scope:srw_terms_captain }
+	set_variable = { name = srw_parley value = 1 }
+	if = { limit = { srw_surrender_force_present = yes }
+		var:srw_terms_holder = { trigger_event = srw_parley.4 }
+	}
+	else = { srw_finish_engagement = yes }
+}
 srw_ask_guard_commander = {
 	srw_select_guard_commander = { OWNER = var:srw_defender }
 	if = {
@@ -38,7 +58,7 @@ srw_deliver_terms = {
 		limit = {
 			srw_parley_allowed = yes
 			srw_surrender_force_present = yes
-			srw_terms_captain_at_fort = yes
+			srw_terms_negotiators_available = yes
 			NOT = { srw_cap_has_competing_army = { WAR = scope:srw_site.var:srw_war LEADER = scope:srw_site.var:srw_attacker DEFENDER = scope:srw_site.var:srw_defender } }
 		}
 		srw_snapshot_guard_roster = { OWNER = var:srw_defender CAPTAIN = var:srw_terms_captain LIST = srw_terms_roster }
@@ -67,6 +87,12 @@ srw_complete_terms = {
 		has_variable = srw_terms_delivery
 		root ?= var:srw_attacker scope:war ?= var:srw_war
 		scope:previous_controller ?= var:srw_controller
+		trigger_if = {
+			limit = { var:srw_mode ?= 3 }
+			exists = var:srw_terms_holder
+			barony.holder ?= var:srw_terms_holder
+			var:srw_terms_holder = { is_alive = yes }
+		}
 	}
 		save_scope_as = srw_site
 		var:srw_attacker = { save_scope_as = srw_terms_judge }
@@ -166,6 +192,8 @@ srw_clear_terms = {
 	}
 	clear_variable_list = srw_terms_roster
 	remove_variable = srw_parley
+	remove_variable = srw_terms_no_captain
+	remove_variable = srw_terms_holder
 	remove_variable = srw_parley_attackers
 	remove_variable = srw_terms_delivery
 	remove_variable = srw_terms_verdict

@@ -45,6 +45,17 @@ srw_order_sortie = {
     effect = { srw_request = { MODE = 2 } }
 }
 
+srw_offer_surrender = {
+    scope = character
+    saved_scopes = { srw_province }
+    is_shown = {
+        srw_parley_allowed = yes
+        exists = scope:srw_province
+        srw_can_report_sortie = { PROVINCE = scope:srw_province }
+        scope:srw_province = { NOT = { has_variable = srw_ui_requester } }
+    }
+}
+
 # Dispatch directly from the selected native siege with its current headcounts.
 srw_submit_window_order = {
     scope = character
@@ -64,6 +75,18 @@ srw_submit_window_order = {
                 limit = { scope:srw_window_mode = 2 srw_can_report_sortie = { PROVINCE = scope:srw_province } }
                 srw_read_blockaded_armies = yes
                 srw_begin_window_order = { MODE = 2 }
+            }
+            else_if = {
+                limit = {
+                    scope:srw_window_mode = 3 srw_parley_allowed = yes
+                    srw_can_report_sortie = { PROVINCE = scope:srw_province }
+                }
+                srw_read_blockaded_armies = yes
+                srw_resolve_siege = { MODE = 2 }
+                if = {
+                    limit = { exists = scope:srw_besieger exists = scope:srw_defender exists = scope:srw_war }
+                    scope:srw_province = { srw_order_engagement = { MODE = 3 } }
+                }
             }
             if = { limit = { scope:srw_province = { NOT = { has_variable = srw_stage } } } srw_order_unavailable = yes }
         }

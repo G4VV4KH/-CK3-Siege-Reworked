@@ -68,3 +68,5 @@
  srw_order_interrupted_detail: "La garnison de [srw_notice_barony.GetNameNoTier] regagne ses défenses."
  srw_report_assault_accepted: "L’assaut de la place de [srw_notice_barony.GetNameNoTier] se prépare."
  srw_report_sortie_accepted: "La garnison de [srw_notice_barony.GetNameNoTier] prépare une sortie."
+ srw_gate_escort: "$srw_surrender_party$"
+ srw_gate_escort_flavor: "$srw_surrender_party_flavor$"

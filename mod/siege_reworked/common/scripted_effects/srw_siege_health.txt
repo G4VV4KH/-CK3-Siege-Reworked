@@ -114,7 +114,7 @@ srw_attr_accept_reading = {
 		if = { limit = { has_variable = srw_capitulating }
             save_scope_as = srw_site
             if = { limit = { OR = {
-                    NOT = { scope:srw_siege_id = var:srw_siege_id } scope:srw_siege_blocked = yes
+                    NOT = { scope:srw_siege_id = var:srw_siege_id } srw_capture_may_continue = no
                     NOT = { scope:srw_sieging_ruler ?= var:srw_attacker }
                     NOT = { srw_surrender_force_present = yes } srw_cap_has_competing_army = { WAR = scope:srw_site.var:srw_war LEADER = scope:srw_site.var:srw_attacker DEFENDER = scope:srw_site.var:srw_defender }
                 } }

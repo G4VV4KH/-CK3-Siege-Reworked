@@ -68,3 +68,5 @@
  srw_order_interrupted_detail: "Die Garnison von [srw_notice_barony.GetNameNoTier] kehrt in ihre Verteidigungsstellungen zurück."
  srw_report_assault_accepted: "Der Sturmangriff auf [srw_notice_barony.GetNameNoTier] wird vorbereitet."
  srw_report_sortie_accepted: "Die Garnison von [srw_notice_barony.GetNameNoTier] bereitet einen Ausfall vor."
+ srw_gate_escort: "$srw_surrender_party$"
+ srw_gate_escort_flavor: "$srw_surrender_party_flavor$"

@@ -6,7 +6,7 @@
 		var:srw_parley ?= $STEP$
 		var:srw_terms_captain ?= scope:srw_terms_captain
 		var:srw_attacker ?= scope:srw_terms_judge
-		scope:srw_terms_captain = { is_alive = yes is_imprisoned = no is_in_army = no location ?= scope:srw_site }
+		srw_terms_negotiators_available = yes
 		srw_surrender_force_present = yes
 	}
 }

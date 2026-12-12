@@ -68,3 +68,5 @@
  srw_order_interrupted_detail: "[srw_notice_barony.GetNameNoTier]的守军正在返回防御阵地。"
  srw_report_assault_accepted: "正在准备对[srw_notice_barony.GetNameNoTier]发起强攻。"
  srw_report_sortie_accepted: "[srw_notice_barony.GetNameNoTier]的守军正在准备出击。"
+ srw_gate_escort: "$srw_surrender_party$"
+ srw_gate_escort_flavor: "$srw_surrender_party_flavor$"

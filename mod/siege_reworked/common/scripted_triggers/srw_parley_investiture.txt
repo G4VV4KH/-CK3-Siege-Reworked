@@ -73,6 +73,7 @@ srw_single_local_castle_baron = {
 
 srw_can_promise_castle = {
 	srw_title_terms_allowed = yes
+	NOT = { has_variable = srw_terms_no_captain }
 	save_temporary_scope_as = srw_promise_site
 	srw_investiture_parties_eligible = yes
 	exists = var:srw_war

@@ -68,3 +68,5 @@
  srw_order_interrupted_detail: "Гарнизон крепости [srw_notice_barony.GetNameNoTier] возвращается к обороне."
  srw_report_assault_accepted: "Началась подготовка к штурму крепости [srw_notice_barony.GetNameNoTier]."
  srw_report_sortie_accepted: "Гарнизон крепости [srw_notice_barony.GetNameNoTier] готовится к вылазке."
+ srw_gate_escort: "$srw_surrender_party$"
+ srw_gate_escort_flavor: "$srw_surrender_party_flavor$"

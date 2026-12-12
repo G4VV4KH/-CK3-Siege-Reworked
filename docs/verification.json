@@ -1,27 +1,20 @@
 {
-  "release": "0.1.0",
-  "tested_dev": "0.1.0-dev.8",
-  "game": "1.21.0.3",
-  "native_scenarios": 29,
-  "on_exact_source": 22,
-  "remaining_scope": [
-    "CK3 restricts commanders to eligible army owners, courtiers and direct vassals. Local knights take part in surrender terms and the army fields one actual commander.",
-    "A defeated assault force follows the native shattered retreat, which can exceed one province. The same army in the original war can recover its prior siege conditions for 180 days.",
-    "Native siege morale remains as a finite fallback. The map and siege window display the remaining defenders. Native combat and formal occupation are tick-based.",
-    "Breach timing and siege duration vary between campaigns. The two paired blockades and the historical scenario are samples.",
-    "Verification of map interaction and native frame selection was performed in a hidden game. Pixel-level appearance on the user's individual zoom, display and UI scale was not independently reviewed.",
-    "The December save contains no saved captain reply or verdict. January reconstruction establishes the transaction and holy-war behavior but cannot recover the original click-by-click outcome.",
-    "Tactical odds estimate a battle. The observed AI campaigns are individual outcomes, not a win rate across all realms or mod sets."
+  "release": "0.1.2",
+  "tested_dev": "0.1.1-dev.1",
+  "game": "1.21.1.1",
+  "native_scenarios": [
+    "holder-offer-08",
+    "holder-attacker-08",
+    "holder-icon-07",
+    "holder-weak-08",
+    "holder-off-08",
+    "holder-stale-08",
+    "holder-transfer-08"
   ],
-  "tests": [
-    "AI assaults and sorties",
-    "Fortification and map states",
-    "Surrender rules and title transfer",
-    "Interrupted handovers and postwar ownership"
-  ],
+  "scope": "Native holder / siege reports / manual surrender scenarios named in the run list; localization acceptance is static. No claim for multiplayer or additional mod combinations.",
   "localization": {
     "status": "STATIC_PASS",
-    "key_count": 175,
+    "key_count": 187,
     "languages": [
       "english",
       "french",
@@ -33,5 +26,6 @@
       "korean",
       "japanese"
     ]
-  }
+  },
+  "post_test_text": "Two rule labels/descriptions and the matching county-grant prerequisite received final wording. Gameplay, GUI and graphics retain the tested content."
 }

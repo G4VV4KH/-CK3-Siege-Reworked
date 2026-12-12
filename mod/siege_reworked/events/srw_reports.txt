@@ -3,9 +3,11 @@
 srw_reports.1 = {
 	type = character_event
 	title = srw_reports.1.t
+	trigger = { srw_report_sample_ready = yes srw_report_assault_authorized = yes }
 	desc = {
 		first_valid = {
-			triggered_desc = { trigger = { srw_report_assault_authorized = yes } desc = srw_reports.balance }
+			triggered_desc = { trigger = { exists = scope:srw_report_men exists = scope:srw_report_garrison srw_report_assault_authorized = yes } desc = srw_reports.balance }
+			triggered_desc = { trigger = { srw_report_assault_authorized = yes } desc = srw_reports.prior }
 			desc = srw_reports.ended
 		}
 	}
@@ -26,9 +28,11 @@ srw_reports.1 = {
 srw_reports.2 = {
 	type = character_event
 	title = srw_reports.2.t
+	trigger = { srw_report_sample_ready = yes srw_report_sortie_authorized = yes }
 	desc = {
 		first_valid = {
-			triggered_desc = { trigger = { srw_report_sortie_authorized = yes } desc = srw_reports.balance }
+			triggered_desc = { trigger = { exists = scope:srw_report_men exists = scope:srw_report_garrison srw_report_sortie_authorized = yes } desc = srw_reports.balance }
+			triggered_desc = { trigger = { srw_report_sortie_authorized = yes } desc = srw_reports.prior }
 			desc = srw_reports.ended
 		}
 	}

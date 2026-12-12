@@ -41,11 +41,14 @@ srw_snapshot_guard_roster = {
 	$CAPTAIN$ = { save_scope_as = srw_roster_captain }
 	clear_variable_list = $LIST$
 	every_character_in_location = {
-		limit = { srw_free_castle_knight = yes NOT = { this = scope:srw_roster_captain } }
+		limit = { srw_free_castle_knight = yes }
 		save_scope_as = srw_roster_knight
 		scope:srw_site = { add_to_variable_list = { name = $LIST$ target = scope:srw_roster_knight } }
 	}
-	add_to_variable_list = { name = $LIST$ target = scope:srw_roster_captain }
+	if = {
+		limit = { NOT = { has_variable = srw_terms_no_captain } NOT = { is_target_in_variable_list = { name = $LIST$ target = scope:srw_roster_captain } } }
+		add_to_variable_list = { name = $LIST$ target = scope:srw_roster_captain }
+	}
 }
 
 # Army scope. Apply before entering combat so the native combat side sees the

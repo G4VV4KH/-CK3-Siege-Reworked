@@ -10,14 +10,17 @@ srw_besieges_hostile_fort = {
 	}
 }
 
-# Character scope. A controller can defend against its liege's enemy. A liege giving
-# the order must personally oppose the owner of this particular besieging army.
+# Character scope. A fort in this ruler's personal domain can be besieged in
+# their liege's war even when the ruler is not a participant. An occupying
+# garrison does not answer to the barony's dispossessed title holder.
+srw_commands_fort_garrison = {
+	this = $PROVINCE$.barony.holder
+	$PROVINCE$ = { is_occupied = no }
+}
+
 srw_defends_against_army = {
 	NOT = { this = $ARMY$.army_owner }
-	OR = {
-		this = $PROVINCE$.barony_controller
-		AND = { is_liege_or_above_of = $PROVINCE$.barony_controller is_at_war_with = $ARMY$.army_owner }
-	}
+	srw_commands_fort_garrison = { PROVINCE = $PROVINCE$ }
 }
 
 srw_can_report_assault = {
@@ -26,18 +29,10 @@ srw_can_report_assault = {
 }
 
 srw_can_report_sortie = {
+	srw_commands_fort_garrison = { PROVINCE = $PROVINCE$ }
 	$PROVINCE$ = { srw_can_order_engagement = yes }
 	NOT = { any_army = { srw_besieges_hostile_fort = { PROVINCE = $PROVINCE$ } } }
-	OR = {
-		AND = {
-			this = $PROVINCE$.barony_controller
-			$PROVINCE$ = { any_army_in_location = { srw_besieges_hostile_fort = { PROVINCE = $PROVINCE$ } } }
-		}
-		AND = {
-			is_liege_or_above_of = $PROVINCE$.barony_controller
-			any_war_enemy = { any_army = { srw_besieges_hostile_fort = { PROVINCE = $PROVINCE$ } } }
-		}
-	}
+	$PROVINCE$ = { any_army_in_location = { srw_besieges_hostile_fort = { PROVINCE = $PROVINCE$ } } }
 }
 
 srw_reporting_war_opposes = {
@@ -54,6 +49,10 @@ srw_report_still_active = {
 	var:srw_reports_generation ?= scope:srw_subscription
 	exists = scope:srw_province
 	scope:srw_province = { srw_can_order_engagement = yes }
+	trigger_if = {
+		limit = { exists = scope:srw_siege_id scope:srw_province = { has_variable = srw_attr_id } }
+		scope:srw_province.var:srw_attr_id = scope:srw_siege_id
+	}
 	trigger_if = {
 		limit = { exists = scope:srw_report_site }
 		this = scope:srw_report_recipient
@@ -82,7 +81,6 @@ srw_report_sortie_authorized = {
 	trigger_if = {
 		limit = { exists = scope:srw_report_site }
 		NOT = { this = scope:srw_report_attacker }
-		OR = { this = scope:srw_report_controller is_at_war_with = scope:srw_report_attacker }
 	}
 	trigger_else = { srw_defends_against_army = { ARMY = scope:srw_report_besieger PROVINCE = scope:srw_province } }
 }

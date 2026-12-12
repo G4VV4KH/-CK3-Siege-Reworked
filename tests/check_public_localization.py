@@ -55,7 +55,7 @@ def owned_references(source, game, english):
     for expr in gui_expressions + list(english.values()):
         required.update(re.findall(r'\$(' + KEY + r')\$', expr))
         # Other single-quoted srw names in these bindings are script values, variables or custom loc providers.
-        without_bindings = re.sub(r"(?:ScriptValue|Custom|Var)\('srw_\w+'\)", '', expr)
+        without_bindings = re.sub(r"(?:ScriptValue|Custom|Var|TopScope\.GetValue)\('srw_\w+'\)", '', expr)
         required.update(re.findall(r"'(" + KEY + r")'", without_bindings))
     return sorted(required)
 

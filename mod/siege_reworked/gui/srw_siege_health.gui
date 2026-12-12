@@ -17,7 +17,7 @@
 			state = { name = srw_attr_realm duration = 0 alpha = 1
 				on_start = "[PdxGuiWidget.TriggerAnimation(Select_CString(Province.GetSiege.HasSiegingRealm,'srw_attr_sample','srw_attr_check'))]" }
 			state = { name = srw_attr_sample duration = 0 alpha = 1
-				on_start = "[GetScriptedGui('srw_attr_read').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province',Province.MakeScope).AddScope('srw_current',MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum',MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetMaxGarrisonSize))).AddScope('srw_siege_id',MakeScopeFlag(UIntToString(Province.GetSiege.GetID))).AddScope('srw_siege_blocked',MakeScopeBool(Province.GetSiege.IsBlocked)).AddScope('srw_sieging_ruler',Province.GetSiege.GetSiegingRealmCharacter.MakeScope).End)]" next = srw_attr_check }
+				on_start = "[GetScriptedGui('srw_attr_read').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province',Province.MakeScope).AddScope('srw_current',MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum',MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetMaxGarrisonSize))).AddScope('srw_siege_id',MakeScopeFlag(UIntToString(Province.GetSiege.GetID))).AddScope('srw_siege_blocked',MakeScopeBool(Province.GetSiege.IsBlocked)).AddScope('srw_blocked_by_garrison',MakeScopeBool(Province.GetSiege.IsBlockedByGarrison)).AddScope('srw_sieging_ruler',Province.GetSiege.GetSiegingRealmCharacter.MakeScope).End)]" next = srw_attr_check }
 		} }
 	}
 }

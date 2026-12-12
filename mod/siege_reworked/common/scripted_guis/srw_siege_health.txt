@@ -8,7 +8,7 @@ srw_attr_read_due = {
 	is_shown = { scope:srw_province = { var:srw_attr_reader ?= root NOT = { var:srw_attr_seen ?= current_date } } }
 }
 srw_attr_read = {
-	scope = character saved_scopes = { srw_province srw_current srw_maximum srw_siege_id srw_siege_blocked srw_sieging_ruler }
+	scope = character saved_scopes = { srw_province srw_current srw_maximum srw_siege_id srw_siege_blocked srw_blocked_by_garrison srw_sieging_ruler }
 	effect = {
 		scope:srw_province = {
 			if = { limit = { var:srw_attr_reader ?= root NOT = { var:srw_attr_seen ?= current_date } }

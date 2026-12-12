@@ -67,6 +67,10 @@ srw_request = {
                 set_variable = { name = srw_ui_origin_attacker value = scope:srw_besieger.army_owner }
                 set_variable = { name = srw_ui_origin_war value = scope:srw_war }
                 set_variable = { name = srw_ui_origin_controller value = barony_controller }
+                if = {
+                    limit = { exists = scope:srw_report_site exists = scope:srw_siege_id }
+                    set_variable = { name = srw_ui_origin_siege value = scope:srw_siege_id }
+                }
                 remove_variable = srw_observed_on
                 srw_rearm_observer = yes
                 if = {
@@ -99,6 +103,10 @@ srw_begin_queued_order = {
         limit = {
             exists = scope:srw_report_war exists = scope:srw_report_attacker
             scope:srw_province.barony_controller ?= scope:srw_report_controller
+            OR = {
+                NOT = { scope:srw_province = { has_variable = srw_ui_origin_siege } }
+                scope:srw_province.var:srw_ui_origin_siege ?= scope:srw_siege_id
+            }
         }
         srw_resolve_siege = { MODE = $MODE$ }
         if = {
@@ -128,6 +136,7 @@ srw_clear_ui_request = {
     remove_variable = srw_ui_origin_attacker
     remove_variable = srw_ui_origin_controller
     remove_variable = srw_ui_origin_war
+    remove_variable = srw_ui_origin_siege
     remove_variable = srw_ui_mode
 }
 

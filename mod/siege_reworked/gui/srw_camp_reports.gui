@@ -17,7 +17,17 @@
 					trigger_on_create = yes
 					duration = 0.05
 					alpha = 1
-					on_finish = "[GetScriptedGui('srw_check_camp_report').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_sampled_camp', Province.MakeScope).AddScope('srw_current', MakeScopeValue(IntToFixedPoint(Province.GetHolding.GetCurrentGarrisonSize))).End)]"
+					on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And(Province.HasSiege,Province.GetSiege.HasSiegingRealm),'srw_sample_report','srw_drop_report'))]"
+				}
+				state = {
+					name = srw_sample_report
+					duration = 0
+					on_start = "[GetScriptedGui('srw_check_camp_report').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_sampled_camp',Province.MakeScope).AddScope('srw_siege_id',MakeScopeFlag(UIntToString(Province.GetSiege.GetID))).AddScope('srw_sieging_ruler',Province.GetSiege.GetSiegingRealmCharacter.MakeScope).AddScope('srw_siege_valid',MakeScopeBool('(bool)yes')).AddScope('srw_siege_blocked',MakeScopeBool(Province.GetSiege.IsBlocked)).AddScope('srw_blocked_by_garrison',MakeScopeBool(Province.GetSiege.IsBlockedByGarrison)).AddScope('srw_attackers',MakeScopeValue(IntToFixedPoint(Province.GetSiege.GetAttackerMen))).AddScope('srw_current',MakeScopeValue(SrwSiegeDefenders(Province.GetSiege))).End)]"
+				}
+				state = {
+					name = srw_drop_report
+					duration = 0
+					on_start = "[GetScriptedGui('srw_drop_report_sample').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_sampled_camp',Province.MakeScope).End)]"
 				}
 			}
 		}

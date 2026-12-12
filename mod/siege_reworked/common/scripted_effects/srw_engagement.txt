@@ -28,7 +28,13 @@ srw_order_engagement = {
 			scope:srw_maximum >= scope:srw_current
 			OR = {
 				scope:srw_siege_blocked = no
-				AND = { scope:srw_order_mode = 2 scope:srw_blocked_by_garrison = yes }
+				AND = { OR = { scope:srw_order_mode = 2 scope:srw_order_mode = 3 } scope:srw_blocked_by_garrison = yes }
+			}
+			trigger_if = {
+				limit = { scope:srw_order_mode = 3 }
+				srw_parley_allowed = yes
+				scope:srw_driver = { srw_commands_fort_garrison = { PROVINCE = scope:srw_site } }
+				scope:srw_besieger = { army_is_moving = no army_size > 0 }
 			}
 		}
 		set_variable = { name = srw_driver value = scope:srw_driver }
@@ -54,7 +60,8 @@ srw_order_engagement = {
 		set_variable = { name = srw_token value = global_var:srw_sequence }
 		save_scope_value_as = { name = srw_expected_token value = var:srw_token }
 		trigger_event = { on_action = srw_watchdog days = 7 }
-		if = {
+		if = { limit = { scope:srw_order_mode = 3 } srw_open_holder_parley = yes }
+		else_if = {
 			limit = { scope:srw_order_mode = 1 NOT = { var:srw_parley_last_siege ?= scope:srw_siege_id } }
 			srw_open_parley = yes
 		}
@@ -298,19 +305,45 @@ srw_start_capture = {
 		}
 		# Merging during spawn can invalidate the besieger's native army handle.
 		# Create and mark the exact carriage regiment before dispatch instead.
-		var:srw_attacker = {
-			spawn_army = {
-				name = srw_surrender_party_name
-				men_at_arms = { type = srw_surrender_party men = 1 }
-				location = scope:srw_rally
-				origin = scope:srw_site
-				war = scope:srw_site.var:srw_war
-				inheritable = no
-				save_scope_as = srw_capture_force
+		if = { limit = { var:srw_mode ?= 3 has_variable = srw_terms_delivery scope:srw_blocked_by_garrison ?= yes }
+			# Accepted terms open the gates. Supply only the men missing from CK3's
+			# occupation headcount, in a non-fighting regiment tracked until cleanup.
+			save_scope_value_as = { name = srw_gate_escort_count value = {
+				value = scope:srw_current subtract = var:srw_besieger.army_size add = 1 min = 1
+			} }
+			var:srw_attacker = {
+				spawn_army = {
+					name = srw_surrender_party_name
+					men_at_arms = { type = srw_surrender_party men = 1 }
+					men_at_arms = { type = srw_gate_escort men = scope:srw_gate_escort_count }
+					location = scope:srw_rally
+					origin = scope:srw_site
+					war = scope:srw_site.var:srw_war
+					inheritable = no
+					save_scope_as = srw_capture_force
+				}
+			}
+		}
+		else = {
+			var:srw_attacker = {
+				spawn_army = {
+					name = srw_surrender_party_name
+					men_at_arms = { type = srw_surrender_party men = 1 }
+					location = scope:srw_rally
+					origin = scope:srw_site
+					war = scope:srw_site.var:srw_war
+					inheritable = no
+					save_scope_as = srw_capture_force
+				}
 			}
 		}
 		scope:srw_capture_force ?= {
 			random_army_maa_regiment = { limit = { is_maa_type = srw_surrender_party } save_scope_as = srw_capture_regiment }
+			random_army_maa_regiment = {
+				limit = { is_maa_type = srw_gate_escort }
+				save_scope_as = srw_gate_escort
+				scope:srw_site = { set_variable = { name = srw_gate_escort value = scope:srw_gate_escort } }
+			}
 		}
 		if = {
 			limit = { exists = scope:srw_capture_regiment }
@@ -345,6 +378,8 @@ srw_start_capture = {
 }
 
 srw_remove_capture_party = {
+	var:srw_gate_escort ?= { destroy_maa_regiment = yes }
+	remove_variable = srw_gate_escort
 	if = {
 		limit = { exists = var:srw_besieger var:srw_besieger.var:srw_capture_site ?= this }
 		var:srw_besieger = { remove_variable = srw_capture_site }

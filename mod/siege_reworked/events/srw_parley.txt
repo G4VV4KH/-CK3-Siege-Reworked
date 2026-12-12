@@ -36,7 +36,10 @@ srw_parley.2 = {
 	type = character_event
 	title = srw_parley.2.t
 	desc = {
-		desc = srw_parley.2.desc
+		first_valid = {
+			triggered_desc = { trigger = { scope:srw_site = { has_variable = srw_terms_no_captain } } desc = srw_parley.2.holder_desc }
+			desc = srw_parley.2.desc
+		}
 		triggered_desc = { trigger = { scope:srw_site = { srw_can_promise_castle = no } } desc = srw_parley.2.no_title_desc }
 	}
 	theme = war
@@ -91,6 +94,31 @@ srw_parley.3 = {
 		custom_tooltip = srw_parley.decline_tip
 		if = { limit = { srw_parley_current = { STEP = 5 } }
 			scope:srw_site = { srw_decide_terms = { VERDICT = 4 } srw_send_title_answer = { MESSAGE = srw_parley.declined } }
+		}
+	}
+}
+
+# The direct holder may send instructions from elsewhere in the realm.
+srw_parley.4 = {
+	type = character_event
+	title = srw_parley.4.t
+	desc = srw_parley.4.desc
+	theme = war
+	right_portrait = scope:srw_terms_judge
+	trigger = { this = scope:srw_site.var:srw_terms_holder scope:srw_site = { var:srw_mode ?= 3 } srw_parley_current = { STEP = 1 } }
+	option = {
+		name = srw_parley.continue_siege
+		custom_tooltip = srw_parley.continue_siege_tip
+		if = { limit = { srw_parley_current = { STEP = 1 } }
+			scope:srw_site = { srw_finish_engagement = yes }
+		}
+	}
+	option = {
+		name = srw_parley.holder_submit
+		custom_tooltip = srw_parley.holder_submit_tip
+		if = { limit = { srw_parley_current = { STEP = 1 } }
+			scope:srw_site = { set_variable = { name = srw_parley value = 2 } }
+			scope:srw_terms_judge = { trigger_event = srw_parley.2 }
 		}
 	}
 }

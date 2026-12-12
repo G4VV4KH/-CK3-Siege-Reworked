@@ -2,7 +2,7 @@
 
 ## At a glance
 
-- 🟢 Version 0.1.1 · Targets CK3 1.21.1.
+- 🟢 Version 0.1.2 · Targets CK3 1.21.1.
 - 🟢 Standalone. Storm a fort, sally out with its garrison, or starve it into surrender.
 - 🟢 Languages: English, French, German, Japanese, Korean, Polish, Russian, Simplified Chinese and Spanish.
 - 🔴 An assault is a battle. Losing at the walls can send your army into retreat.
@@ -13,7 +13,7 @@ You reach a castle with enough men to surround it. Do you storm the walls today,
 
 ## Getting started
 
-1. **Read the walls.** Click the siege icon on the map. The bar shows how many defenders remain. The wall icon distinguishes intact walls, a small breach and a large breach. Siege reports are on by default. You can turn them off in Decisions and still issue orders from the siege window.
+1. **Read the walls.** Click the siege icon on the map. The bar shows how many defenders remain. The wall icon distinguishes intact walls, a small breach and a large breach. Siege reports are on by default and show the troop counts for the reported siege. You can turn them off in Decisions and still issue orders from the siege window.
 2. **Keep up the blockade.** An active blockade costs the garrison men each day. Artillery adds to those losses. Siege towers and ladders do no bombardment damage. Food shortages hit on day 45, starvation on day 90, and disease can spread during a long siege. Hover over the food, health and artillery indicators for the figures. At **25 defenders or fewer**, keep the besiegers in place to receive the fort without a battle.
 3. **Choose when to fight.** Use **Storm the fort** to fight the garrison. A small breach strips one tier of wall protection, a large breach strips two, and the defenders lose one more when the garrison bar reaches halfway. As defender, use **Make a sortie** to attack the besiegers in the open, giving up your wall advantage.
 4. **Stay for the handover.** If you win the assault, keep your army at the fort and let time advance until occupation registers. If the defenders repel an assault, survivors return to the walls. Survivors of a sortie also return, even after a defeat in the field. Your retreating army can come back and try again.
@@ -24,7 +24,7 @@ A ruler present in the fort takes command when eligible. Otherwise the garrison 
 
 Campaign rules let you set how often the AI considers assaults and sorties. At the normal setting it reviews the situation every 21 days. An army with siege engines may wait for a breach or more garrison losses before committing.
 
-**Surrender before an assault** lets the captain offer the keys. The besieger can grant safe conduct or order the surrendered captain and knights executed at a cost of 250 Prestige. **County grants upon surrender** adds a third choice at a county capital. A besieger of duke rank or higher can offer the county to an eligible captain. A captain who accepts can receive it as the besieger's direct vassal while the war is still being fought. Both rules are off by default. Enable both for the county offer.
+**Negotiated surrender** adds **Offer surrender** beside **Make a sortie** in the siege window. If the besieged fort is in your personal domain, you can offer the keys even in your liege’s war. The local commander can also offer terms before an assault. The besieger can grant safe conduct or order the surrendered captain and knights executed at a cost of 250 Prestige. **County grants upon surrender** adds a third choice at a county capital. A besieger of duke rank or higher can offer the county to an eligible captain. A captain who accepts can receive it as the besieger's direct vassal while the war is still being fought. Both rules are off by default. Enable both for the county offer.
 
 ## Compatibility and load order
 

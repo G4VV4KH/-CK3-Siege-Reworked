@@ -68,3 +68,5 @@
  srw_order_interrupted_detail: "[srw_notice_barony.GetNameNoTier]의 수비대가 방어 진지로 복귀하고 있습니다."
  srw_report_assault_accepted: "[srw_notice_barony.GetNameNoTier]에 대한 돌격을 준비 중입니다."
  srw_report_sortie_accepted: "[srw_notice_barony.GetNameNoTier]의 수비대가 출격을 준비하고 있습니다."
+ srw_gate_escort: "$srw_surrender_party$"
+ srw_gate_escort_flavor: "$srw_surrender_party_flavor$"

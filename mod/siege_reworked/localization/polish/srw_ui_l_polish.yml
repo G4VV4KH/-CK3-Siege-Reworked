@@ -68,3 +68,5 @@
  srw_order_interrupted_detail: "Garnizon twierdzy [srw_notice_barony.GetNameNoTier] wraca na pozycje obronne."
  srw_report_assault_accepted: "Trwają przygotowania do szturmu na twierdzę [srw_notice_barony.GetNameNoTier]."
  srw_report_sortie_accepted: "Garnizon twierdzy [srw_notice_barony.GetNameNoTier] przygotowuje wycieczkę."
+ srw_gate_escort: "$srw_surrender_party$"
+ srw_gate_escort_flavor: "$srw_surrender_party_flavor$"

@@ -24,7 +24,17 @@ srw_observe_engagement = {
 		}
 		else_if = {
 			limit = { has_variable = srw_parley }
-			if = { limit = { OR = { NOT = { srw_same_siege = yes } scope:srw_siege_blocked = yes } } srw_finish_engagement = yes }
+			if = { limit = { OR = {
+				NOT = { srw_same_siege = yes }
+				AND = { scope:srw_siege_blocked = yes NOT = { AND = { var:srw_mode ?= 3 scope:srw_blocked_by_garrison = yes } } }
+			} } srw_finish_engagement = yes }
+			else_if = { limit = {
+				var:srw_mode ?= 3
+				OR = {
+					srw_parley_allowed = no srw_terms_negotiators_available = no
+					AND = { var:srw_parley = 1 var:srw_entered_age >= 30 }
+				}
+			} srw_finish_engagement = yes }
 			else_if = { limit = { srw_parley_allowed = no }
 				srw_clear_terms = yes
 				srw_muster_after_terms = yes
@@ -108,7 +118,7 @@ srw_observe_engagement = {
 					NOT = { exists = var:srw_relief_regiment }
 					var:srw_entered_age < 7
 					OR = { has_variable = srw_capitulating AND = { var:srw_mode ?= 1 var:srw_battle_won ?= 0 } }
-					scope:srw_siege_blocked = no
+					srw_capture_may_continue = yes
 					srw_same_siege = yes
 					NOT = {
 						any_army_in_location = {
@@ -125,7 +135,8 @@ srw_observe_engagement = {
 					OR = {
 						var:srw_entered_age >= 7
                         AND = { has_variable = srw_capitulating OR = {
-                            scope:srw_siege_blocked = yes NOT = { srw_same_siege = yes }
+                            srw_capture_may_continue = no
+                            NOT = { srw_same_siege = yes }
                             NOT = { srw_surrender_force_present = yes }
                         } }
 						NOT = { srw_same_war_and_controller = yes }

@@ -1,5 +1,9 @@
 # Siege Reworked development notes
 
+## 0.1.2 for CK3 1.21.1
+
+Release 0.1.2 inherits seven native scenarios for the 0.1.1-dev.1 surrender and siege-report changes on CK3 1.21.1.1. Static localization checks cover 187 keys in nine languages. See [the verification summary](docs/verification.json) for the scope.
+
 ## 0.1.1 for CK3 1.21.1
 
 Updated the siege map layer for CK3 1.21.1. Siege markers now coexist with the updated market and trader pins, route highlights and zoom behavior. The release was checked by static comparison with the installed game.

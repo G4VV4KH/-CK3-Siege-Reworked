@@ -15,6 +15,33 @@ srw_terms_captain_at_fort = {
 	var:srw_terms_captain ?= { is_alive = yes is_imprisoned = no is_in_army = no location ?= scope:srw_site }
 }
 
+srw_terms_negotiators_available = {
+	trigger_if = {
+		limit = { var:srw_mode ?= 3 }
+		exists = var:srw_terms_holder
+		var:srw_terms_holder = { is_alive = yes srw_commands_fort_garrison = { PROVINCE = scope:srw_site } }
+	}
+	trigger_if = {
+		limit = { NOT = { has_variable = srw_terms_no_captain } }
+		srw_terms_captain_at_fort = yes
+	}
+}
+
+# Province scope after a verdict. Two native readers can observe the last
+# garrison-blocked tick while the agreed occupation party enters the fort.
+srw_capture_may_continue = {
+    trigger_if = {
+        limit = { var:srw_mode ?= 3 }
+        has_variable = srw_terms_delivery
+        srw_parley_allowed = yes
+        srw_terms_negotiators_available = yes
+    }
+    OR = {
+        scope:srw_siege_blocked = no
+        AND = { var:srw_mode ?= 3 scope:srw_blocked_by_garrison ?= yes }
+    }
+}
+
 srw_terms_waiting_for_occupation = {
 	has_variable = srw_terms_delivery
 	has_variable = srw_capitulating

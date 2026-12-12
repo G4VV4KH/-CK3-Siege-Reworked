@@ -94,12 +94,15 @@ srw_ai_evaluate = {
             }
             else_if = {
                 limit = {
-                    scope:srw_defender = { is_ai = yes }
-                    scope:srw_province.barony_controller = { is_ai = yes }
+                    exists = scope:srw_province.barony.holder
+                    scope:srw_province.barony.holder = {
+                        is_ai = yes
+                        srw_can_report_sortie = { PROVINCE = scope:srw_province }
+                    }
                     OR = { scope:srw_siege_blocked = no scope:srw_blocked_by_garrison = yes }
                     scope:srw_attackers <= scope:srw_province.srw_ai_sortie_limit
                 }
-                scope:srw_defender = { save_scope_as = srw_ai_commander }
+                scope:srw_province.barony.holder = { save_scope_as = srw_ai_commander }
                 scope:srw_ai_client = { save_scope_as = srw_driver }
                 scope:srw_province = { srw_ai_commit = { MODE = 2 } }
             }

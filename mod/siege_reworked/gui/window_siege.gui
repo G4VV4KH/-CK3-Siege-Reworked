@@ -1549,17 +1549,37 @@ window = {
 								shortcut = siege_assault
 							}
 
-							button_tertiary = {
-								name = "srw_sortie_button"
+							hbox = {
 								parentanchor = bottom|hcenter
 								position = { 0 -5 }
-								size = { 164 40 }
-								datacontext = "[SiegeWindow.GetSiege]"
-								visible = "[And(And(Not(Siege.IsPlayerInAttackerSide), Not(Siege.IsAssaultInProgress)), GetScriptedGui('srw_order_sortie').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province', SiegeWindow.GetSiege.GetProvince.MakeScope).End))]"
-								enabled = "[And(GreaterThan_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), And(Or(Not(Siege.IsBlocked), Siege.IsBlockedByGarrison), GetScriptedGui('srw_order_sortie').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province', SiegeWindow.GetSiege.GetProvince.MakeScope).End)))]"
-								text = "srw_sortie_button"
-								tooltip = "[SelectLocalization(GreaterThan_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), Select_CString(And(Siege.IsBlocked, Not(Siege.IsBlockedByGarrison)), 'srw_order_blocked_tooltip', 'srw_sortie_tooltip'), 'srw_order_floor_tooltip')]"
-								onclick = "[GetScriptedGui('srw_submit_window_order').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_window_mode', MakeScopeValue('(CFixedPoint)2')).AddScope('srw_province', Siege.GetProvince.MakeScope).AddScope('srw_current', MakeScopeValue(IntToFixedPoint(Siege.GetProvince.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum', MakeScopeValue(IntToFixedPoint(Siege.GetProvince.GetHolding.GetMaxGarrisonSize))).AddScope('srw_siege_id', MakeScopeFlag(UIntToString(Siege.GetID))).AddScope('srw_siege_valid', MakeScopeBool('(bool)yes')).AddScope('srw_siege_blocked', MakeScopeBool(Siege.IsBlocked)).AddScope('srw_blocked_by_garrison', MakeScopeBool(Siege.IsBlockedByGarrison)).AddScope('srw_attackers', MakeScopeValue(IntToFixedPoint(Siege.GetAttackerMen))).AddScope('srw_defenders', MakeScopeValue(IntToFixedPoint(Siege.GetDefenderMen))).AddScope('srw_siege_progress', MakeScopeValue(SrwManpowerPressure(Siege))).AddScope('srw_breach', MakeScopeValue(IntToFixedPoint(SiegeWindow.GetBreachStateFrame))).AddScope('srw_sieging_ruler', Siege.GetSiegingRealmCharacter.MakeScope).End)]"
+								spacing = 2
+								ignoreinvisible = yes
+
+								button_tertiary = {
+									name = "srw_sortie_button"
+									size = { 148 40 }
+									datacontext = "[SiegeWindow.GetSiege]"
+									visible = "[And(Not(Siege.IsAssaultInProgress), GetScriptedGui('srw_order_sortie').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province', SiegeWindow.GetSiege.GetProvince.MakeScope).End))]"
+									enabled = "[And(GreaterThan_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), And(Or(Not(Siege.IsBlocked), Siege.IsBlockedByGarrison), GetScriptedGui('srw_order_sortie').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province', SiegeWindow.GetSiege.GetProvince.MakeScope).End)))]"
+									text = "srw_sortie_button"
+									tooltip = "[SelectLocalization(GreaterThan_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')), Select_CString(And(Siege.IsBlocked, Not(Siege.IsBlockedByGarrison)), 'srw_order_blocked_tooltip', 'srw_sortie_tooltip'), 'srw_order_floor_tooltip')]"
+									onclick = "[GetScriptedGui('srw_submit_window_order').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_window_mode', MakeScopeValue('(CFixedPoint)2')).AddScope('srw_province', Siege.GetProvince.MakeScope).AddScope('srw_current', MakeScopeValue(IntToFixedPoint(Siege.GetProvince.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum', MakeScopeValue(IntToFixedPoint(Siege.GetProvince.GetHolding.GetMaxGarrisonSize))).AddScope('srw_siege_id', MakeScopeFlag(UIntToString(Siege.GetID))).AddScope('srw_siege_valid', MakeScopeBool('(bool)yes')).AddScope('srw_siege_blocked', MakeScopeBool(Siege.IsBlocked)).AddScope('srw_blocked_by_garrison', MakeScopeBool(Siege.IsBlockedByGarrison)).AddScope('srw_attackers', MakeScopeValue(IntToFixedPoint(Siege.GetAttackerMen))).AddScope('srw_defenders', MakeScopeValue(IntToFixedPoint(Siege.GetDefenderMen))).AddScope('srw_siege_progress', MakeScopeValue(SrwManpowerPressure(Siege))).AddScope('srw_breach', MakeScopeValue(IntToFixedPoint(SiegeWindow.GetBreachStateFrame))).AddScope('srw_sieging_ruler', Siege.GetSiegingRealmCharacter.MakeScope).End)]"
+								}
+
+								button_tertiary = {
+									name = "srw_surrender_button"
+									size = { 40 40 }
+									datacontext = "[SiegeWindow.GetSiege]"
+									visible = "[And(Not(Siege.IsAssaultInProgress), GetScriptedGui('srw_offer_surrender').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_province', SiegeWindow.GetSiege.GetProvince.MakeScope).End))]"
+									enabled = "[And(GreaterThan_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')),And(Or(GreaterThan_int32(Siege.GetAttackerMen,'(int32)0'), Siege.IsBlockedByGarrison),Or(Not(Siege.IsBlocked), Siege.IsBlockedByGarrison)))]"
+									tooltip = "[SelectLocalization(GreaterThan_CFixedPoint(SrwSiegeDefenders(Siege), Siege.GetProvince.MakeScope.ScriptValue('srw_garrison_floor')),Select_CString(And(Siege.IsBlocked,Not(Siege.IsBlockedByGarrison)),'srw_order_blocked_tooltip','srw_surrender_tooltip'),'srw_order_floor_tooltip')]"
+									onclick = "[GetScriptedGui('srw_submit_window_order').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('srw_window_mode', MakeScopeValue('(CFixedPoint)3')).AddScope('srw_province', Siege.GetProvince.MakeScope).AddScope('srw_current', MakeScopeValue(IntToFixedPoint(Siege.GetProvince.GetHolding.GetCurrentGarrisonSize))).AddScope('srw_maximum', MakeScopeValue(IntToFixedPoint(Siege.GetProvince.GetHolding.GetMaxGarrisonSize))).AddScope('srw_siege_id', MakeScopeFlag(UIntToString(Siege.GetID))).AddScope('srw_siege_valid', MakeScopeBool('(bool)yes')).AddScope('srw_siege_blocked', MakeScopeBool(Siege.IsBlocked)).AddScope('srw_blocked_by_garrison', MakeScopeBool(Siege.IsBlockedByGarrison)).AddScope('srw_attackers', MakeScopeValue(IntToFixedPoint(Siege.GetAttackerMen))).AddScope('srw_defenders', MakeScopeValue(IntToFixedPoint(Siege.GetDefenderMen))).AddScope('srw_siege_progress', MakeScopeValue(SrwManpowerPressure(Siege))).AddScope('srw_breach', MakeScopeValue(IntToFixedPoint(SiegeWindow.GetBreachStateFrame))).AddScope('srw_sieging_ruler', Siege.GetSiegingRealmCharacter.MakeScope).End)]"
+									war_peace = {
+										parentanchor = center
+										size = { 28 28 }
+										alwaystransparent = yes
+									}
+								}
 							}
 
 

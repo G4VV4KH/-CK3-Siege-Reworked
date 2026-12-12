@@ -148,3 +148,19 @@ srw_surrender_party = {
 	high_maintenance_cost = { gold = 0 }
 	illustration = { reference = onager }
 }
+
+srw_gate_escort = {
+	type = siege_weapon
+	special_recruit_only = yes
+	allowed_in_hired_troops = no
+	damage = 0
+	toughness = 1
+	pursuit = 0
+	screen = 0
+	stack = 1
+	fights_in_main_phase = no
+	buy_cost = { gold = 0 }
+	low_maintenance_cost = { gold = 0 }
+	high_maintenance_cost = { gold = 0 }
+	illustration = { reference = onager }
+}

@@ -73,16 +73,16 @@ srw_notice_army = {
 }
 
 srw_dispatch_report = {
-	# A mobile court often has only the 25 men who must stay behind. Ask its
-	# recipient's client for the actual headcount before offering an order.
+	# Read both sides from the same live siege before notifying the player.
+	# Retain the queue name so pending checks in older saves still work.
 	if = {
-		limit = { scope:srw_province = { srw_camp_holding = yes } NOT = { scope:srw_sampled_camp ?= scope:srw_province } }
+		limit = { NOT = { scope:srw_sampled_camp ?= scope:srw_province } }
 		if = {
 			limit = { NOT = { is_target_in_variable_list = { name = srw_camps_to_check target = scope:srw_province } } }
 			add_to_variable_list = { name = srw_camps_to_check target = scope:srw_province }
 		}
 	}
-	else = { srw_send_siege_report = { MODE = $MODE$ } }
+	else_if = { limit = { srw_report_sample_ready = yes } srw_send_siege_report = { MODE = $MODE$ } }
 }
 
 srw_send_siege_report = {
@@ -98,11 +98,18 @@ srw_send_siege_report = {
 	scope:srw_report_besieger.army_owner = { save_scope_as = srw_report_attacker }
 	srw_resolve_siege = { MODE = $MODE$ }
 	if = {
-		limit = { exists = scope:srw_war exists = scope:srw_defender }
+		limit = { exists = scope:srw_war exists = scope:srw_defender srw_report_sample_ready = yes }
 		scope:srw_war = { save_scope_as = srw_report_war }
+		save_scope_value_as = { name = srw_report_men value = scope:srw_attackers }
+		save_scope_value_as = { name = srw_report_garrison value = scope:srw_current }
 		save_scope_value_as = { name = srw_subscription value = var:srw_reports_generation }
-		add_to_variable_list = { name = srw_reported_forts target = scope:srw_report_site }
-		trigger_event = srw_reports.$MODE$
+		# The attrition reader may still refer to the previous siege of this fort.
+		# Leave the report pending for tomorrow unless it can be delivered now.
+		if = {
+			limit = { srw_report_still_active = yes }
+			add_to_variable_list = { name = srw_reported_forts target = scope:srw_report_site }
+			trigger_event = srw_reports.$MODE$
+		}
 	}
 }
 # Covers stationary armies, sieges begun after arrival, and an existing siege when enabling.
@@ -118,9 +125,7 @@ srw_scan_reports = {
 		scope:srw_subscriber = { remove_list_variable = { name = srw_reported_forts target = prev } }
 	}
 	every_army = { limit = { is_army_in_siege = yes } srw_notice_army = yes }
-	every_war_enemy = { every_army = { limit = { is_army_in_siege = yes } srw_notice_army = yes } }
-	every_liege_or_above = {
-		limit = { is_at_war = yes }
-		every_war_enemy = { every_army = { limit = { is_army_in_siege = yes } srw_notice_army = yes } }
+	every_directly_owned_province = {
+		every_army_in_location = { limit = { is_army_in_siege = yes } srw_notice_army = yes }
 	}
 }

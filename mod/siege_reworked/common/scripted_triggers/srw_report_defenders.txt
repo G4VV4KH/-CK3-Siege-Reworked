@@ -1,4 +1,12 @@
-﻿# The event itself has no native holding getter. A rating is usable only
+﻿srw_report_sample_ready = {
+    exists = scope:srw_siege_id
+    exists = scope:srw_attackers
+    exists = scope:srw_current
+    scope:srw_attackers > 0
+    scope:srw_current > srw_garrison_floor
+}
+
+# The event itself has no native holding getter. A rating is usable only
 # while the measured province, controller and original report war still match.
 # A pre-update report with no saved war is revalidated by the actual command.
 srw_report_can_field_defenders = {
