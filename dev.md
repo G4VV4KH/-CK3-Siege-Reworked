@@ -1,5 +1,9 @@
 # Siege Reworked development notes
 
+## 0.1.3 for CK3 1.21.2
+
+Updated for CK3 1.21.2. Rally points now follow the new army automation settings on the siege map. Siege and surrender mechanics are unchanged.
+
 ## 0.1.2 for CK3 1.21.1
 
 Release 0.1.2 inherits seven native scenarios for the 0.1.1-dev.1 surrender and siege-report changes on CK3 1.21.1.1. Static localization checks cover 187 keys in nine languages. See [the verification summary](docs/verification.json) for the scope.

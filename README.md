@@ -2,7 +2,7 @@
 
 ## At a glance
 
-- 🟢 Version 0.1.2 · Targets CK3 1.21.1.
+- 🟢 Version 0.1.3 · Targets CK3 1.21.2.
 - 🟢 Standalone. Storm a fort, sally out with its garrison, or starve it into surrender.
 - 🟢 Languages: English, French, German, Japanese, Korean, Polish, Russian, Simplified Chinese and Spanish.
 - 🔴 An assault is a battle. Losing at the walls can send your army into retreat.
